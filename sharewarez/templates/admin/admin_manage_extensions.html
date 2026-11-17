@@ -3,19 +3,20 @@
 
 <script src="{{ 'js/admin_manage_extensions.js'|theme_asset }}"></script>
 
+<link rel="stylesheet" href="{{ 'css/settings-workspace.css'|theme_asset }}">
 <link rel="stylesheet" href="{{ 'css/admin/admin_manage_extensions.css'|theme_asset }}">
 
-<main class="app-page extensions-management-page">
+<main class="app-page settings-workspace-page extensions-management-page" aria-labelledby="extensions-title"><p><a href="{{ url_for('main.admin_scan_management') }}">Back to Scan manager</a></p>
 <section class="app-surface extensions-management-panel">
     <header class="app-page-header extensions-management-header">
         <div>
             <p class="extensions-management-eyebrow">Scan configuration</p>
-            <h1>File Extensions</h1>
+            <h1 id="extensions-title">File extensions</h1>
             <p>Choose which file types are recognized when scanning your libraries.</p>
         </div>
     </header>
     <div class="extensions-table">
-        <div class="card">
+        <div class="extension-settings-group">
             <div class="card-header">
                 <h3>Allowed File Types</h3>
                 <button type="button" class="btn btn-primary btn-sm" onclick="addFileType('allowed')">

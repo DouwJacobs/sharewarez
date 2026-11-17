@@ -3,6 +3,7 @@
 {% set scan_schedules = scan_schedules|default([]) %}
 {% set schedule_intervals = schedule_intervals|default({}) %}
 
+<link rel="stylesheet" href="{{ 'css/settings-workspace.css'|theme_asset }}">
 <link rel="stylesheet" href="{{ 'css/admin/admin_manage_scanjobs.css'|theme_asset }}">
 
 <meta name="active-tab" content="{{ active_tab }}">
@@ -18,7 +19,7 @@
 </header>
 
 <div class="app-surface admin_manage_scanjobs-nav-panel">
-    <div class="container-settings admin-tab-workspace">
+    <p class="scan-settings-links"><a href="{{ url_for('admin2.settings', section='scanning') }}">Global scan defaults</a> · <a href="{{ url_for('admin2.settings', section='metadata') }}">Completion-time policy</a></p><div class="container-settings admin-tab-workspace">
         <!-- Nav tabs -->
         <ul class="admin_manage_scanjobs-nav-tabs admin-tab-nav nav nav-tabs" aria-label="Scan management categories">
             <li class="admin_manage_scanjobs-nav-item nav-item">

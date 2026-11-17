@@ -2,11 +2,12 @@
 {% from "partials/ui_components.html" import admin_page_header %}
 {% block styles %}
 {{ super() }}
+<link rel="stylesheet" href="{{ 'css/settings-workspace.css'|theme_asset }}">
 <link rel="stylesheet" href="{{ 'css/admin/admin_manage_invites.css'|theme_asset }}">
 {% endblock %}
 {% block content %}
-<main class="app-page app-page--narrow admin-invites-page" aria-labelledby="admin-invites-title">
-  {{ admin_page_header('Invitations', 'Let people create their own account without handling their password.', 'People', 'fa-envelope-open-text', title_id='admin-invites-title') }}
+<main class="app-page settings-workspace-page app-page--narrow admin-invites-page" aria-labelledby="admin-invites-title">
+  {{ admin_page_header('Invitations', 'Let people create their own account without handling their password.', 'Community', 'fa-envelope-open-text', title_id='admin-invites-title') }}
 
   <div class="app-stack">
     <section class="app-surface admin-invite-create" aria-labelledby="create-invitation-title">
@@ -104,7 +105,7 @@
 
     <details class="app-surface admin-invite-allowances">
       <summary><span><strong>Member invitation allowances</strong><small>Control how many active invitations each existing member may issue.</small></span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
-      <div class="admin-invite-allowance-list">
+<p class="settings-related"><a href="{{ url_for('admin2.settings', section='general') }}">Global invitation policy</a> controls whether members can issue invitations.</p><div class="admin-invite-allowance-list">
         {% for user in users %}
         {% set active_invites = user_active_invites.get(user.user_id, 0) %}
         <form action="{{ url_for('admin2.manage_invites') }}" method="post" class="admin-invite-allowance-row">

@@ -113,7 +113,7 @@
             <div class="modal-body">
                 <form id="editUserForm">
                     <input type="hidden" id="editUserId">
-                    <div class="mb-3">
+<fieldset class="user-settings-group"><legend>Account</legend>                    <div class="mb-3">
                         <label for="editEmail" class="form-label">Email</label>
                         <input type="email" class="form-control" id="editEmail" required autocomplete="email">
                     </div>
@@ -136,28 +136,28 @@
                             <label class="form-check-label" for="editEmailVerified">Email Verified</label>
                         </div>
                     </div>
-                    <div class="mb-3">
+</fieldset><fieldset class="user-settings-group"><legend>Permissions</legend>                    <div class="mb-3">
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" id="editAutoFulfillTorrentRequests" aria-describedby="editAutoFulfillTorrentRequestsHelp">
                             <label class="form-check-label" for="editAutoFulfillTorrentRequests">Automatically fulfil torrent requests</label>
                         </div>
-                        <small class="form-text" id="editAutoFulfillTorrentRequestsHelp">Allow this user's new-game requests to create library entries when a confident source match is found and server automation is enabled.</small>
+                        <small class="form-text" id="editAutoFulfillTorrentRequestsHelp">Allow this user's new-game requests to create library entries when a confident source match is found and server automation is enabled. <a href="{{ url_for('admin2.settings', section='requests') }}">Instance automation policy</a></small>
                     </div>
-                    <div class="mb-3">
+</fieldset><fieldset class="user-settings-group"><legend>Download allowance</legend>                    <div class="mb-3">
+                        <label for="editMonthlyDownloadQuotaGb" class="form-label">Monthly download quota override</label>
+                        <div class="input-group users-quota-input"><input type="number" class="form-control" id="editMonthlyDownloadQuotaGb" min="0" max="100000" step="0.5" placeholder="Inherit server default"><span class="users-input-suffix">GB</span></div>
+                        <small class="form-text">Leave blank to inherit the server default; use 0 for unlimited. <a href="{{ url_for('admin2.settings', section='downloads') }}">Inherited download policy</a></small>
+                    </div>
+</fieldset><fieldset class="user-settings-group"><legend>Profile</legend>                    <div class="mb-3">
                         <label for="editAbout" class="form-label">About</label>
                         <textarea class="form-control" id="editAbout" 
                                   rows="3" maxlength="256"></textarea>
                     </div>
-                    <div class="mb-3">
-                        <label for="editMonthlyDownloadQuotaGb" class="form-label">Monthly download quota override</label>
-                        <div class="input-group users-quota-input"><input type="number" class="form-control" id="editMonthlyDownloadQuotaGb" min="0" max="100000" step="0.5" placeholder="Inherit server default"><span class="users-input-suffix">GB</span></div>
-                        <small class="form-text">Leave blank to inherit the server default; use 0 for unlimited.</small>
-                    </div>
-                    <div class="mb-3">
+</fieldset><fieldset class="user-settings-group"><legend>Password</legend>                    <div class="mb-3">
                         <label for="editPassword" class="form-label">New Password (leave blank to keep current)</label>
                         <input type="password" class="form-control" id="editPassword" autocomplete="new-password">
                     </div>
-                </form>
+</fieldset>                </form>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>

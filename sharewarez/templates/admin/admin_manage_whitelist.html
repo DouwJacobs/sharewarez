@@ -2,13 +2,14 @@
 {% from "partials/ui_components.html" import admin_page_header %}
 {% block styles %}
 {{ super() }}
+<link rel="stylesheet" href="{{ 'css/settings-workspace.css'|theme_asset }}">
 <link rel="stylesheet" href="{{ 'css/admin/admin_manage_whitelist.css'|theme_asset }}">
 {% endblock %}
 {% block content %}
-<main class="app-page app-page--narrow whitelist-page" aria-labelledby="whitelist-title">
-  {{ admin_page_header('Registration whitelist', 'Allow specific email addresses to create an account without an invitation.', 'People', 'fa-list-check', title_id='whitelist-title') }}
+<main class="app-page settings-workspace-page app-page--narrow whitelist-page" aria-labelledby="whitelist-title">
+  {{ admin_page_header('Registration whitelist', 'Allow specific email addresses to create an account without an invitation.', 'Community', 'fa-list-check', title_id='whitelist-title') }}
 
-  <section class="app-surface whitelist-surface">
+  <p class="settings-related"><a href="{{ url_for('admin2.settings', section='general') }}">Global invitation policy</a> controls whether members can issue invitations.</p><section class="app-surface whitelist-surface">
     <div class="whitelist-toolbar">
       <div><h2>Add an email address</h2><p>Invitations remain available for anyone who is not on this list.</p></div>
       <a class="btn btn-secondary" href="{{ url_for('admin2.manage_invites') }}">Manage invitations</a>

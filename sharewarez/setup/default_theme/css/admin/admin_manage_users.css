@@ -182,3 +182,6 @@
     color: rgba(var(--theme-accent-soft-rgb,205,217,247),.86) !important;
 }
 #usersTable .user-avatar-small { border-color: rgba(var(--theme-accent-soft-rgb,130,165,255),.42); }
+#editUserModal .user-settings-group { border:0; padding:0; margin:0 0 24px; min-width:0; }
+#editUserModal .user-settings-group+.user-settings-group { border-top:1px solid var(--theme-border-color); padding-top:16px; }
+#editUserModal .user-settings-group legend { float:none; width:auto; font-size:1rem; margin-bottom:12px; }

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block styles %}
 {{ super() }}
+<link rel="stylesheet" href="{{ 'css/settings-workspace.css'|theme_asset }}">
 <link rel="stylesheet" href="{{ 'css/admin/admin_manage_library_create.css'|theme_asset }}">
 {% endblock %}
 {% block page_vendor_assets %}
@@ -9,11 +10,11 @@
 {% endblock %}
 {% block content %}
 
-<main class="app-page app-page--narrow library-editor-page">
+<main class="app-page settings-workspace-page app-page--narrow library-editor-page" aria-labelledby="library-editor-title">
 	<header class="app-page-header library-editor-header">
 		<div>
 			<p class="admin-panel-kicker">Collection management</p>
-			<h1>{{ page_title }}</h1>
+			<h1 id="library-editor-title">{{ page_title }}</h1>
 			<p>{{ 'Update how this library appears and where its games are grouped.' if library else 'Create a library to organize games by platform or collection.' }}</p>
 		</div>
 		<div class="app-page-actions"><a class="btn btn-secondary" href="{{ url_for('library.admin_libraries') }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Libraries</a></div>
@@ -74,7 +75,7 @@
 		</div>
 		</div>
 		<aside class="library-editor-preview" aria-labelledby="library-preview-title">
-			<div><p class="admin-panel-kicker">Preview</p><h2 id="library-preview-title">Library artwork</h2><p>{{ library.platform.value if library else 'Platform selected above' }}</p></div>
+			<div><h2 id="library-preview-title">Library artwork</h2><p>{{ library.platform.value if library else 'Platform selected above' }}</p></div>
 			<img id="imagePreview" src="{{ library.image_url if library and library.image_url else url_for('static', filename='newstyle/default_library.jpg') }}" alt="Library artwork preview" data-default-src="{{ library.image_url if library and library.image_url else url_for('static', filename='newstyle/default_library.jpg') }}">
 		</aside>
 		</div>

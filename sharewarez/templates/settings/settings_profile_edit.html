@@ -1,12 +1,13 @@
 {% extends "base.html" %}
 {% block content %}
 {% block head %}
+<link rel="stylesheet" href="{{ 'css/settings-workspace.css'|theme_asset }}">
 <link rel="stylesheet" href="{{ 'css/settings/settings_profile_edit.css'|theme_asset }}">
-<script src="{{ url_for('static', filename='library/themes/default/js/settings_profile_edit.js') }}"></script>
+<script src="{{ 'js/settings_profile_edit.js'|theme_asset }}"></script>
 {% endblock %}
 
 <!-- Breadcrumb navigation -->
-<main class="app-page app-page--narrow profile-edit-page">
+<main class="app-page settings-workspace-page app-page--narrow profile-edit-page" aria-labelledby="profile-edit-title">
 <div class="breadcrumb-container glass-panel mb-4">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb mb-0">
@@ -18,7 +19,7 @@
 
 <!-- Main Content -->
 <div class="profile-edit-container glass-panel">
-    <header class="app-page-header"><h1 class="section-title"><i class="fas fa-user-circle"></i> Edit Profile</h1></header>
+    <header class="app-page-header"><h1 id="profile-edit-title" class="section-title"><i class="fas fa-user-circle"></i> Edit Profile</h1></header>
     
     <div class="row">
         <!-- Left Column - Avatar Preview -->

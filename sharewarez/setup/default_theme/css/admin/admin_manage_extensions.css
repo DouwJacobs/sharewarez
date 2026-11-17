@@ -155,3 +155,4 @@
         flex: 1 1 0;
     }
 }
+.extensions-management-page.settings-workspace-page .extension-settings-group { border:0; border-bottom:1px solid var(--theme-border-color); background:transparent; box-shadow:none; padding:16px 0; }

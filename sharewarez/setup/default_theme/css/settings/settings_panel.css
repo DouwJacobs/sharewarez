@@ -50,3 +50,7 @@
     .settings-actions { grid-column: auto; align-items: stretch; flex-direction: column; }
     .settings-actions > div { display: grid; grid-template-columns: 1fr 1fr; }
 }
+.settings-panel-page.settings-workspace-page .settings-section { display:block; margin:0; padding:24px 0; border:0; border-radius:0; background:transparent; box-shadow:none; }
+.settings-panel-page.settings-workspace-page .settings-section+.settings-section { border-top:1px solid var(--theme-border-color); }
+.settings-panel-page.settings-workspace-page .settings-section-heading { margin-bottom:16px; }
+.settings-panel-page.settings-workspace-page .settings-actions { margin-top:24px; }

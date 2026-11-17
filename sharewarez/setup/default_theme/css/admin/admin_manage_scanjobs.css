@@ -2033,3 +2033,6 @@
 .scan-management-page .scan-advanced-options[open] > summary { margin-bottom: .75rem; }
 .scan-management-page .scan-advanced-options > p { color: var(--theme-text-secondary); }
 @media (max-width: 768px) { .scan-management-page .scan-advanced-options > summary { min-height: 44px; } }
+.admin-manage-scanjobs-page :is(#autoScan,#manualScan,#scheduledScan) .form-group { margin-bottom:16px; }
+.scan-settings-links { margin:16px 0; color:var(--theme-text-secondary); }
+.scan-management-page :is(#autoScan,#manualScan,#schedule) .form-group { margin-bottom:16px; }
