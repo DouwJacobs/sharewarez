@@ -12,12 +12,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const label = document.createElement('label');
         label.htmlFor = selectId;
-        label.textContent = 'Section';
+        label.textContent = tabList.dataset.sectionLabel || 'Section';
 
         const select = document.createElement('select');
         select.id = selectId;
         select.className = 'admin-tab-select';
-        select.setAttribute('aria-label', tabList.getAttribute('aria-label') || 'Choose section');
+        select.setAttribute('aria-label', tabList.dataset.sectionLabel || tabList.getAttribute('aria-label') || 'Choose section');
 
         tabs.forEach((tab, tabIndex) => {
             const option = document.createElement('option');
@@ -45,11 +45,26 @@ document.addEventListener('DOMContentLoaded', () => {
                 bootstrap.Tab.getOrCreateInstance(tab).show();
             } else {
                 tab.click();
+                select.focus();
             }
         });
 
         wrapper.append(label, select);
         tabList.before(wrapper);
         tabList.dataset.responsiveTabsReady = 'true';
+        if (!usesBootstrapTabs) {
+            const synchronize = () => {
+                const selected = tabs.findIndex(tab => tab.classList.contains('is-active'));
+                if (selected >= 0) select.value = String(selected);
+                tabs.forEach((tab, index) => {
+                    const text = tab.querySelector('strong')?.textContent.trim() || tab.textContent.trim();
+                    const marker = tab.querySelector('[data-settings-marker]')?.textContent;
+                    select.options[index].textContent = text + (marker === 'Unsaved' ? ' (unsaved)' : marker ? ' (retained draft)' : '');
+                });
+            };
+            document.addEventListener('settings:sectionchange', synchronize);
+            document.addEventListener('settings:dirtychange', synchronize);
+            synchronize();
+        }
     });
 });

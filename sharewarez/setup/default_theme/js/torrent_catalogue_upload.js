@@ -8,6 +8,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const result = document.getElementById('torrentCatalogueUploadResult');
     let catalogue = JSON.parse(document.getElementById('uploadedCatalogue').textContent);
     let pending = false;
+    function pendingState(value) {
+        [upload, remove, file].forEach(control => { control.dataset.operationPending = String(value); });
+        document.dispatchEvent(new CustomEvent('settings:operationchange'));
+    }
     function render() {
         remove.hidden = !catalogue;
         summary.textContent = catalogue
@@ -31,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const body = removing ? JSON.stringify({revision}) : new FormData();
         if (!removing) { body.append('file', selected); body.append('revision', revision); }
         pending = true;
-        upload.disabled = remove.disabled = file.disabled = true;
+        pendingState(true);
         result.textContent = removing ? 'Removing uploaded catalogue…' : 'Validating and saving catalogue…';
         try {
             const response = await fetch('/admin/torrent-catalogues/upload', {
@@ -47,8 +51,8 @@ document.addEventListener('DOMContentLoaded', () => {
         } catch (error) { result.textContent = error.message; }
         finally {
             pending = false;
-            upload.disabled = remove.disabled = file.disabled = false;
-            if (removing && !catalogue) upload.focus();
+            pendingState(false);
+            if (removing && !catalogue && !upload.disabled) upload.focus();
         }
     }
     upload.addEventListener('click', () => save(false));
