@@ -15,14 +15,16 @@ if not (make_url(url).database or '').endswith('_settings_workspace_test'):
 os.environ.update(DATABASE_URL=url, PYTEST_CURRENT_TEST='settings-workspace-preview',
                   SHAREWAREZ_INITIALIZATION_COMPLETE='true', BACKUP_BEFORE_UPGRADE='false')
 
-from flask import redirect, request, session
+from flask import jsonify, redirect, request, session
 from sharewarez import create_app, db
-from sharewarez.models import GlobalSettings, Library, User, UserPreference
+from sharewarez.models import (BackgroundJob, Collection, CollectionGame, DiscoverySection,
+                              Game, GameIssue, GameIssueComment, GameRequest, GameRequestUser,
+                              GlobalSettings, Library, Newsletter, User, UserPreference)
 from sharewarez.platform import LibraryPlatform
 
 app = create_app()
 app.config.update(TESTING=True, SECRET_KEY='settings-workspace-disposable-only',
-                  TEMPLATES_AUTO_RELOAD=True)
+                  TEMPLATES_AUTO_RELOAD=True, MAIL_SUPPRESS_SEND=True)
 app.jinja_env.auto_reload = True
 with app.app_context():
     db.create_all()
@@ -36,6 +38,51 @@ with app.app_context():
             GlobalSettings(setup_completed=True),
         ])
         db.session.commit()
+    admin = db.session.query(User).filter_by(role='admin').first()
+    member = db.session.query(User).filter_by(role='user').first()
+    settings = db.session.query(GlobalSettings).first()
+    settings.settings = {**(settings.settings or {}), 'enableGameRequests': True,
+                         'enableGameIssues': True, 'enableNewsletterFeature': True,
+                         'enableServerStatusFeature': True}
+    settings.smtp_enabled = True
+    settings.smtp_default_sender = 'preview@settings.invalid'
+    settings.smtp_server = 'localhost'
+    library = db.session.query(Library).first()
+    if not db.session.query(Game).first():
+        for index in range(3):
+            game = Game(name=f'Admin preview game {index}', library_uuid=library.uuid,
+                        summary='A disposable game for administrator interaction checks.')
+            db.session.add(game)
+        db.session.flush()
+        game = db.session.query(Game).first()
+        issue = GameIssue(game_uuid=game.uuid, reporter_id=member.id, category='launch_problem',
+                          title='Preview launch failure with a long diagnostic title',
+                          description='The disposable game does not launch. Diagnostic path: ' + '/folder' * 20)
+        db.session.add(issue)
+        db.session.flush()
+        db.session.add(GameIssueComment(issue_id=issue.id, author_id=admin.id,
+                                       body='Internal preview investigation', is_internal=True))
+        game_request = GameRequest(igdb_id=2000000999, game_name='Preview requested game',
+                                   summary='A disposable request.', platforms=['PC'], status='pending')
+        db.session.add(game_request)
+        db.session.flush()
+        db.session.add(GameRequestUser(request_id=game_request.id, user_id=member.id))
+        collection = Collection(name='Preview manual collection', slug='settings-preview-manual',
+                                description='Disposable collection.', owner_id=admin.id)
+        db.session.add(collection)
+        db.session.flush()
+        for index, game in enumerate(db.session.query(Game).all()):
+            db.session.add(CollectionGame(collection_id=collection.id, game_uuid=game.uuid, display_order=index))
+        db.session.add(Newsletter(subject='Preview newsletter', content='<p>Disposable newsletter content.</p>',
+                                  sender_id=admin.id, recipient_count=1, recipients=[member.email], status='sent'))
+        db.session.add(BackgroundJob(task_name='scan.library', queue='scan', status='failed',
+                                     progress=30, error_message='Preview source unavailable', payload={'path': '/preview-only'}))
+    if not db.session.query(DiscoverySection).first():
+        for index, identifier in enumerate(['recently_added', 'popular', 'favorites']):
+            db.session.add(DiscoverySection(name=identifier.replace('_', ' ').title(), identifier=identifier, display_order=index))
+    if db.session.query(Library).count() < 2:
+        db.session.add(Library(name='Second preview library', platform=LibraryPlatform.PCWIN))
+    db.session.commit()
 
 
 @app.get('/_preview/session')
@@ -45,10 +92,22 @@ def preview_session():
     session['_user_id'] = str(user.id)
     session['_fresh'] = True
     preference = db.session.query(UserPreference).filter_by(user_id=user.id).first()
-    if preference:
-        preference.theme = request.args.get('theme', 'default')
-        db.session.commit()
+    if not preference:
+        preference = UserPreference(user_id=user.id)
+        db.session.add(preference)
+    preference.theme = request.args.get('theme', 'default')
+    db.session.commit()
     return redirect('/admin/settings' if role == 'admin' else '/settings_panel')
+
+
+@app.get('/_preview/manifest')
+def preview_manifest():
+    return jsonify(game=db.session.query(Game).first().uuid,
+                   library=db.session.query(Library).first().uuid,
+                   issue=db.session.query(GameIssue).first().id,
+                   request=db.session.query(GameRequest).first().id,
+                   collection=db.session.query(Collection).first().id,
+                   newsletter=db.session.query(Newsletter).first().id)
 
 
 if __name__ == '__main__':

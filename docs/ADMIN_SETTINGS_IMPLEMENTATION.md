@@ -19,3 +19,25 @@ Baseline checks:
 
 Further implementation and verification results are appended as each package
 is completed. Screenshots and transient test output stay outside commits.
+
+## Expanded admin scope (A00)
+
+The user added `ADMIN_AREA_REVAMP_PLAN.md` during implementation. The original
+settings commits are retained and become the A03/A06 subpackages. The expanded
+inventory classifies 166 admin and admin-only alias rules from the running Flask
+URL map, including 113 original `/admin` rules and the two new root aliases.
+There are no unclassified owners. `admin_game_update.html` has a real GET/POST
+caller and is retained. See `ADMIN_ROUTE_COVERAGE.md`.
+
+The fixture now includes disposable games, libraries, a request, an issue with an
+internal note, a manual collection, newsletter history, Discovery rows and a
+failed job. Mail is suppressed and no worker runs. Operational baseline captures
+are in `.validation/admin-baseline/` (1440 × 1000 and 390 × 844). These captures
+follow the initial settings changes and shell implementation; they are not
+claimed as screenshots of the original pre-settings source.
+
+First full quality run exercised 2,352 Python tests. Three old UI assertions
+failed (split interface partial, flat account sections, explicit Activity link).
+They were corrected to reflect the intended contract. This run is not a final
+passing quality-gate claim. The subsequent shell/navigation/mobile set passed
+38 tests. Final broad verification remains required after the expanded work.
