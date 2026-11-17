@@ -1,0 +1,11 @@
+{% macro section_heading(id, title, description='') %}
+<header class="settings-panel-heading"><h2 id="{{ id }}">{{ title }}</h2>{% if description %}<p>{{ description }}</p>{% endif %}</header>
+{% endmacro %}
+
+{% macro checkbox_row(id, label, help_id, help_text='', checked=false) %}
+<label class="settings-toggle" for="{{ id }}"><input id="{{ id }}" type="checkbox"{% if checked %} checked{% endif %}{% if help_text %} aria-describedby="{{ help_id }}"{% endif %}><span><strong>{{ label }}</strong>{% if help_text %}<small id="{{ help_id }}">{{ help_text }}</small>{% endif %}</span></label>
+{% endmacro %}
+
+{% macro action_footer() %}
+<footer class="settings-action-footer">{{ caller() }}</footer>
+{% endmacro %}

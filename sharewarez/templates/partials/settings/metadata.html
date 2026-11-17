@@ -1,0 +1,11 @@
+{{ section_heading("settings-metadata-title", "Metadata & enrichment", "Configure completion-time data and local metadata.") }}
+<section class="settings-group"><h3>Completion-time lookups</h3>
+<label class="settings-toggle"><input type="checkbox" id="enableHltbIntegration"><span><strong>Allow HLTB lookups</strong><small>Allow completion-time lookups for scans and manual identification.</small></span></label><div class="settings-inline-control"><label for="hltbRateLimitDelay">Request delay (seconds)</label><input type="number" class="form-control" id="hltbRateLimitDelay" aria-describedby="hltbRateLimitDelay-dependency" min="0.5" max="10" step="0.5"><p id="hltbRateLimitDelay-dependency">Used when HLTB lookups are enabled.</p></div>
+</section>
+<section class="settings-group"><h3>Local metadata</h3>
+<label class="settings-toggle"><input type="checkbox" id="useLocalMetadata"><span><strong>Read local metadata</strong><small>Prefer metadata stored alongside each game.</small></span></label><label class="settings-toggle"><input type="checkbox" id="writeLocalMetadata"><span><strong>Write local metadata</strong><small>Persist manual identification results beside game files.</small></span></label><div class="settings-field-block"><label for="localMetadataFilename">Metadata filename</label><p id="localMetadataFilename-help">The JSON filename stored in each game folder.</p><input type="text" class="form-control" id="localMetadataFilename" aria-describedby="localMetadataFilename-help" required maxlength="100"></div>
+</section>
+<section class="settings-group"><h3>Local artwork</h3>
+<label class="settings-toggle"><input type="checkbox" id="useLocalImages"><span><strong>Prefer local images</strong><small>Use cover and screenshot files stored with the game.</small></span></label>
+</section>
+<p class="settings-related">Related settings: <a href="{{ url_for('admin2.integrations', _anchor='igdb') }}">Metadata providers</a></p>

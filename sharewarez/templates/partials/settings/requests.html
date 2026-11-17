@@ -1,0 +1,27 @@
+{{ section_heading("settings-requests-title", "Requests & issues", "Set community rules and catalogue sources.") }}
+<section class="settings-group"><h3>Requests and reports</h3>
+<label class="settings-toggle"><input type="checkbox" id="enableGameRequests"><span><strong>Game requests</strong><small>Allow users to request games.</small></span></label><label class="settings-toggle"><input type="checkbox" id="enableGameIssues"><span><strong>Game issues</strong><small>Allow users to report problems with library games.</small></span></label>
+</section>
+<section class="settings-group"><h3>Request rules</h3>
+<p>These rules take effect when requests are enabled.</p><label class="settings-toggle"><input type="checkbox" id="allowRequestNotes"><span><strong>Requester notes</strong><small>Allow supporting context with requests.</small></span></label><label class="settings-toggle"><input type="checkbox" id="allowRequestAnyEdition"><span><strong>Any edition</strong><small>Allow requests without a specific edition.</small></span></label><div class="settings-field-block"><label for="maxActiveRequestsPerUser">Maximum active requests per user</label><p id="maxActiveRequestsPerUser-help">Limits unresolved requests from each account.</p><input type="number" class="form-control" id="maxActiveRequestsPerUser" aria-describedby="maxActiveRequestsPerUser-help" min="1" max="100"></div>
+</section>
+<section class="settings-group"><h3>Automatic fulfilment</h3>
+<p>Grant individual automation permission in <a href="{{ url_for('admin2.manage_users') }}">Users</a>.</p><label class="settings-toggle"><input type="checkbox" id="autoFulfillTorrentRequests"><span><strong>Automatically fulfil eligible requests</strong><small>Requires both this setting and the requesting user's permission.</small></span></label><div class="settings-field-block"><label for="torrentDestinationLibraryUuid">Destination library</label><p id="torrentDestinationLibraryUuid-help">Select the library for automatically created games.</p><select class="form-select" id="torrentDestinationLibraryUuid" aria-describedby="torrentDestinationLibraryUuid-help"><option value="">Choose a library</option>{% for library in torrent_libraries %}<option value="{{ library.uuid }}">{{ library.name }}</option>{% endfor %}</select></div><label class="settings-toggle"><input type="checkbox" id="torrentPreferLatestUpload"><span><strong>Choose the most recent upload</strong><small>When several releases match, use the one with the latest catalogue upload date. Missing, invalid, or tied dates still require admin review. Upload date does not guarantee the newest game version.</small></span></label>
+</section>
+<section class="settings-group"><h3>Catalogue sources</h3>
+<div class="settings-field-block"><label for="torrentCatalogueUrls">Public catalogue URLs</label><p id="torrentCatalogueUrlsHelp">One Hydra-compatible JSON URL per line, up to five. Configure public sources without personal tracker credentials. Uncertain matches remain pending for review.</p><textarea class="form-control" id="torrentCatalogueUrls" rows="4" maxlength="10000" aria-describedby="torrentCatalogueUrlsHelp"></textarea></div><p>URL changes are saved with community settings.</p><button type="button" class="btn btn-secondary" id="testTorrentCatalogues">Test sources</button><p id="torrentCatalogueTestResult" role="status" aria-live="polite"></p><h3>Uploaded catalogue</h3><p>Uploads and removals take effect immediately. Other changes on this page are not saved.</p>
+                                    <p>Download the JSON file from your preferred source in your browser, then upload it here. Uploads are saved immediately and included in database backups. Replace the file yourself when a newer catalogue is available.</p>
+                                    <p>Uploaded entries are used alongside saved URLs. Remove any blocked URL from the list above and save settings to prevent it blocking lookup.</p>
+                                    <div class="settings-field-block">
+                                        <label for="torrentCatalogueFile">Catalogue JSON file</label>
+                                        <p id="torrentCatalogueFileHelp">Hydra-compatible JSON, up to 20 MiB. A successful upload replaces the previous uploaded catalogue.</p>
+                                        <input type="file" class="form-control" id="torrentCatalogueFile" accept=".json,application/json" aria-describedby="torrentCatalogueFileHelp">
+                                    </div>
+                                    <p id="uploadedCatalogueSummary" class="catalogue-upload-summary"></p>
+                                    <div class="app-page-actions">
+                                        <button type="button" class="btn btn-secondary" id="uploadTorrentCatalogue">Upload catalogue</button>
+                                        <button type="button" class="btn btn-danger" id="removeTorrentCatalogue" hidden>Remove uploaded catalogue</button>
+                                    </div>
+                                    <p id="torrentCatalogueUploadResult" role="status" aria-live="polite"></p>
+</section>
+<p class="settings-related">Related settings: <a href="{{ url_for('game_requests.admin_requests') }}">Requests</a> · <a href="{{ url_for('admin2.manage_users') }}">Users</a></p>

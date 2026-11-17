@@ -1,155 +1,31 @@
 {% extends "base.html" %}
 {% from "partials/ui_components.html" import admin_page_header %}
-{% block styles %}
-{{ super() }}
+{% from "partials/settings_components.html" import section_heading, action_footer %}
+{% block styles %}{{ super() }}
+<link rel="stylesheet" href="{{ 'css/settings-workspace.css'|theme_asset }}">
 <link rel="stylesheet" href="{{ 'css/admin/admin_manage_server_settings.css'|theme_asset }}">
 {% endblock %}
 {% block content %}
-
-<main class="app-page admin-page server-settings-page" aria-labelledby="server-settings-title" data-initial-settings-section="{{ initial_section|default('general') }}">
-    {{ admin_page_header('Application Settings', 'Set global policies by ownership area. Connection credentials live under Integrations.', 'Configure', 'fa-sliders') }}
-
-    <section class="admin-surface server-settings-surface">
-        <div id="settingsSavedNotification" class="alert alert-success" role="alert" style="display: none;">
-            Settings saved successfully.
-        </div>
-        <div class="settingsform-admin">
-            <form id="settingsForm">
-                <div class="server-settings-toolbar">
-                    <div><p class="admin-panel-kicker">Configuration</p><h2 id="server-settings-title">Application settings</h2><p>Save changes in the current category. Other categories keep their drafts.</p></div>
-                    <button type="submit" class="btn btn-primary"><i class="fas fa-check" aria-hidden="true"></i> Save Settings</button>
-                </div>
-
-                <div class="settings-workspace">
-                    <nav class="settings-category-nav" aria-label="Settings categories" data-responsive-section-nav>
-                        <p class="settings-nav-label">Categories</p>
-                        <button type="button" class="settings-category is-active" data-settings-target="general"><i class="fas fa-sliders" aria-hidden="true"></i><span><strong>General</strong><small>Core application features</small></span></button>
-                        <button type="button" class="settings-category" data-settings-target="scanning"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><span><strong>Scanning</strong><small>Library discovery and images</small></span></button>
-                        <button type="button" class="settings-category" data-settings-target="downloads"><i class="fas fa-download" aria-hidden="true"></i><span><strong>Downloads</strong><small>Delivery limits and speed</small></span></button>
-                        <button type="button" class="settings-category" data-settings-target="metadata"><i class="fas fa-file-code" aria-hidden="true"></i><span><strong>Metadata &amp; enrichment</strong><small>HLTB and local files</small></span></button>
-                        <button type="button" class="settings-category" data-settings-target="interface"><i class="fas fa-display" aria-hidden="true"></i><span><strong>Interface</strong><small>Navigation and visibility</small></span></button>
-                        <button type="button" class="settings-category" data-settings-target="requests"><i class="fas fa-paper-plane" aria-hidden="true"></i><span><strong>Community</strong><small>Request and issue rules</small></span></button>
-                        <button type="button" class="settings-category" data-settings-target="notifications"><i class="fas fa-bell" aria-hidden="true"></i><span><strong>Notifications</strong><small>Email, Discord, and admin alerts</small></span></button>
-                    </nav>
-
-                    <div class="settings-panels">
-                        <section class="settings-panel is-active" data-settings-panel="general" aria-labelledby="settings-general-title">
-                            <div class="settings-panel-heading"><span class="settings-panel-icon"><i class="fas fa-sliders" aria-hidden="true"></i></span><div><p class="admin-panel-kicker">Application</p><h3 id="settings-general-title">General settings</h3><p>Control the features available across this {{ site_title }} instance.</p></div></div>
-                            <div class="settings-option-list">
-                                <label class="settings-toggle"><input type="checkbox" id="allowUsersToInviteOthers"><span><strong>User invitations</strong><small>Allow regular users to invite other people.</small></span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="enableServerStatusFeature"><span><strong>Server information</strong><small>Expose the administrator server-status screen.</small></span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="enableNewsletterFeature"><span><strong>Newsletter</strong><small>Enable administrator newsletter tools.</small></span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="enableDeleteGameOnDisk"><span><strong>Delete games from disk</strong><small>Allow destructive game-file deletion from the library.</small></span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="showPlayStatus"><span><strong>Play-status tracking</strong><small>Let users mark games as unplayed, beaten, or completed.</small></span></label>
-                            </div>
-                            <div class="settings-field-block"><label for="siteUrl">Public site URL</label><p>Used when the application creates links in emails and integrations.</p><input type="url" class="form-control" id="siteUrl" placeholder="https://games.example.com"></div>
-                        </section>
-
-                        <section class="settings-panel" data-settings-panel="scanning" aria-labelledby="settings-scanning-title" hidden>
-                            <div class="settings-panel-heading"><span class="settings-panel-icon"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></span><div><p class="admin-panel-kicker">Library policy</p><h3 id="settings-scanning-title">Scanning &amp; images</h3><p>Choose what the scanner discovers and how much work it performs in parallel.</p><a class="settings-owner-link" href="{{ url_for('main.admin_scan_management') }}"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Open Scan Manager for runs, schedules, filters, and queues</a></div></div>
-                            <div class="settings-option-list">
-                                <label class="settings-toggle"><input type="checkbox" id="enableGameUpdates"><span><strong>Game updates</strong><small>Scan each game for a configured updates folder.</small></span></label>
-                                <div class="settings-inline-control"><label for="updateFolderName">Updates folder</label><input type="text" class="form-control" id="updateFolderName"></div>
-                                <label class="settings-toggle"><input type="checkbox" id="enableGameExtras"><span><strong>Game extras</strong><small>Scan each game for bonus and extra files.</small></span></label>
-                                <div class="settings-inline-control"><label for="extrasFolderName">Extras folder</label><input type="text" class="form-control" id="extrasFolderName"></div>
-                            </div>
-                            <div class="settings-field-grid">
-                                <div class="settings-field-block"><label for="scanThreadCount">Game scan workers</label><p>Parallel library scan tasks. Maximum 4.</p><input type="number" class="form-control" id="scanThreadCount" min="1" max="4"></div>
-                                <div class="settings-field-block"><label for="turboDownloadThreads">Image workers</label><p>Simultaneous metadata image downloads.</p><input type="number" class="form-control" id="turboDownloadThreads" min="1" max="20"></div>
-                                <div class="settings-field-block"><label for="turboDownloadBatchSize">Image batch size</label><p>Images processed in each background batch.</p><input type="number" class="form-control" id="turboDownloadBatchSize" min="10" max="1000"></div>
-                            </div>
-                            <label class="settings-toggle settings-toggle--standalone"><input type="checkbox" id="useTurboImageDownloads"><span><strong>Multithreaded image downloads</strong><small>Use the worker and batch settings above for faster artwork retrieval.</small></span></label>
-                        </section>
-
-                        <section class="settings-panel" data-settings-panel="downloads" aria-labelledby="settings-downloads-title" hidden>
-                            <div class="settings-panel-heading"><span class="settings-panel-icon"><i class="fas fa-download" aria-hidden="true"></i></span><div><p class="admin-panel-kicker">Delivery policy</p><h3 id="settings-downloads-title">Download controls</h3><p>Protect server capacity while keeping transfers predictable for users.</p><a class="settings-owner-link" href="{{ url_for('download.manage_downloads', view='activity') }}"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Open Downloads to review transfers</a> <a class="settings-owner-link" href="{{ url_for('download.manage_download_cache') }}">Open Download cache for archive policy and maintenance</a></div></div>
-                            <div class="settings-callout"><i class="fas fa-circle-info" aria-hidden="true"></i><p>Limits apply to direct files and generated ZIP downloads. Existing range and resume support is preserved.</p></div>
-                            <div class="settings-field-grid settings-field-grid--two">
-                                <div class="settings-field-block"><label for="maxConcurrentDownloadsPerUser">Concurrent downloads per user</label><p>Extra transfers receive a retry response until a slot is available.</p><input type="number" class="form-control" id="maxConcurrentDownloadsPerUser" min="1" max="20"></div>
-                                <div class="settings-field-block"><label for="downloadBandwidthLimitMbps">Bandwidth per download</label><p>Megabits per second. Set to 0 for unlimited.</p><div class="settings-input-suffix"><input type="number" class="form-control" id="downloadBandwidthLimitMbps" min="0" max="10000" step="0.5"><span>Mbps</span></div></div>
-                            </div>
-                            <div class="settings-field-block"><label for="defaultMonthlyDownloadQuotaGb">Default monthly quota</label><p>Calendar-month allowance inherited by users without an override. Set to 0 for unlimited.</p><div class="settings-input-suffix"><input type="number" class="form-control" id="defaultMonthlyDownloadQuotaGb" min="0" max="100000" step="0.5"><span>GB</span></div></div>
-                            <div class="settings-field-block"><label for="downloadQueueWaitSeconds">Priority queue wait</label><p>How long a transfer waits for a user slot before returning a retry response. Set to 0 to disable waiting.</p><div class="settings-input-suffix"><input type="number" class="form-control" id="downloadQueueWaitSeconds" min="0" max="60" step="1"><span>sec</span></div></div>
-                            <div class="settings-field-block"><label for="downloadRequestExpirationHours">Request expiration</label><p>How long download links remain available. Set to 0 to keep them indefinitely.</p><div class="settings-input-suffix"><input type="number" class="form-control" id="downloadRequestExpirationHours" min="0" max="8760" step="1"><span>hours</span></div></div>
-                        </section>
-
-                        <section class="settings-panel" data-settings-panel="metadata" aria-labelledby="settings-metadata-title" hidden>
-                            <div class="settings-panel-heading"><span class="settings-panel-icon"><i class="fas fa-file-code" aria-hidden="true"></i></span><div><p class="admin-panel-kicker">Enrichment</p><h3 id="settings-metadata-title">Metadata &amp; enrichment</h3><p>Configure completion-time data and filesystem metadata behavior.</p><a class="settings-owner-link" href="{{ url_for('admin2.integrations') }}#igdb">Configure metadata providers and credentials</a></div></div>
-                            <div class="settings-option-list">
-                                <label class="settings-toggle"><input type="checkbox" id="enableHltbIntegration"><span><strong>Allow HLTB lookups</strong><small>Allow completion-time lookups for scans and manual identification.</small></span></label>
-                                <div class="settings-inline-control"><label for="hltbRateLimitDelay">Request delay (seconds)</label><input type="number" class="form-control" id="hltbRateLimitDelay" min="0.5" max="10" step="0.5"></div>
-                                <label class="settings-toggle"><input type="checkbox" id="useLocalMetadata"><span><strong>Read local metadata</strong><small>Prefer metadata stored alongside each game.</small></span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="writeLocalMetadata"><span><strong>Write local metadata</strong><small>Persist manual identification results beside game files.</small></span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="useLocalImages"><span><strong>Prefer local images</strong><small>Use cover and screenshot files stored with the game.</small></span></label>
-                            </div>
-                            <div class="settings-field-block"><label for="localMetadataFilename">Metadata filename</label><p>The JSON filename stored in each game folder.</p><input type="text" class="form-control" id="localMetadataFilename"></div>
-                        </section>
-
-                        <section class="settings-panel" data-settings-panel="interface" aria-labelledby="settings-interface-title" hidden>
-                            <div class="settings-panel-heading"><span class="settings-panel-icon"><i class="fas fa-display" aria-hidden="true"></i></span><div><p class="admin-panel-kicker">Experience</p><h3 id="settings-interface-title">Navigation &amp; display</h3><p>Choose visible features and the destinations pinned on mobile.</p></div></div>
-                            <div class="settings-option-grid">
-                                <label class="settings-toggle"><input type="checkbox" id="showSystemLogo"><span><strong>System logo</strong><small>Show branding in navigation.</small></span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="showHelpButton"><span><strong>Help</strong><small>Show the help destination.</small></span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="enableWebLinksOnDetailsPage"><span><strong>External game links</strong><small>Show web links on game details.</small></span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="showVersion"><span><strong>Version number</strong><small>Display the running release.</small></span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="showDiscovery"><span><strong>Discover</strong><small>Show curated discovery.</small></span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="showFavorites"><span><strong>Favorites</strong><small>Show saved games.</small></span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="showTrailers"><span><strong>Trailers</strong><small>Show the video feed.</small></span></label>
-                            </div>
-                            <div class="settings-subsection"><h4>Mobile navigation</h4><p>Choose the four destinations pinned before the More menu.</p><div class="mobile-nav-order-fields">{% for slot in range(1, 5) %}<div class="form-group"><label class="form-label" for="mobileNavSlot{{ slot }}">Position {{ slot }}</label><select class="form-select mobile-nav-slot" id="mobileNavSlot{{ slot }}"><option value="discover">Discover</option><option value="library">Library</option><option value="requests">Requests</option><option value="downloads">Downloads</option><option value="favorites">Favorites</option></select></div>{% endfor %}</div></div>
-                        </section>
-
-                        <section class="settings-panel" data-settings-panel="requests" aria-labelledby="settings-requests-title" hidden>
-                            <div class="settings-panel-heading"><span class="settings-panel-icon"><i class="fas fa-paper-plane" aria-hidden="true"></i></span><div><p class="admin-panel-kicker">Community policy</p><h3 id="settings-requests-title">Requests &amp; issues</h3><p>Set the submission rules for community requests and game reports.</p><a class="settings-owner-link" href="{{ url_for('game_requests.admin_requests') }}"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Open Game Requests to review submissions</a></div></div>
-                            <div class="settings-option-list">
-                                <label class="settings-toggle"><input type="checkbox" id="enableGameRequests"><span><strong>Game requests</strong><small>Allow users to request games.</small></span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="enableGameIssues"><span><strong>Game issues</strong><small>Allow users to report problems with library games.</small></span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="allowRequestNotes"><span><strong>Requester notes</strong><small>Allow supporting context with requests.</small></span></label>
-                                <label class="settings-toggle"><input type="checkbox" id="allowRequestAnyEdition"><span><strong>Any edition</strong><small>Allow requests without a specific edition.</small></span></label>
-                            </div>
-                            <div class="settings-field-block"><label for="maxActiveRequestsPerUser">Maximum active requests per user</label><p>Limits unresolved requests from each account.</p><input type="number" class="form-control" id="maxActiveRequestsPerUser" min="1" max="100"></div>
-                            <div class="settings-subsection">
-                                <h4>Automatic torrent fulfilment</h4>
-                                <p>Matching new-game requests become library entries with magnet or torrent actions. Grant permission for individual accounts in <a href="{{ url_for('admin2.manage_users') }}">Users</a>.</p>
-                                <div class="settings-option-list">
-                                    <label class="settings-toggle"><input type="checkbox" id="autoFulfillTorrentRequests"><span><strong>Automatically fulfil eligible requests</strong><small>Requires both this setting and the requesting user's permission.</small></span></label>
-                                    <label class="settings-toggle"><input type="checkbox" id="torrentPreferLatestUpload"><span><strong>Choose the most recent upload</strong><small>When several releases match, use the one with the latest catalogue upload date. Missing, invalid, or tied dates still require admin review. Upload date does not guarantee the newest game version.</small></span></label>
-                                </div>
-                                <div class="settings-field-block"><label for="torrentDestinationLibraryUuid">Destination library</label><p>Select the library for automatically created games.</p><select class="form-select" id="torrentDestinationLibraryUuid"><option value="">Choose a library</option>{% for library in torrent_libraries %}<option value="{{ library.uuid }}">{{ library.name }}</option>{% endfor %}</select></div>
-                                <div class="settings-field-block"><label for="torrentCatalogueUrls">Public catalogue URLs</label><p id="torrentCatalogueUrlsHelp">One Hydra-compatible JSON URL per line, up to five. Configure public sources without personal tracker credentials. Uncertain matches remain pending for review.</p><textarea class="form-control" id="torrentCatalogueUrls" rows="4" maxlength="10000" aria-describedby="torrentCatalogueUrlsHelp"></textarea></div>
-                                <button type="button" class="btn btn-secondary" id="testTorrentCatalogues">Test sources</button>
-                                <p id="torrentCatalogueTestResult" role="status" aria-live="polite"></p>
-                                <div class="settings-subsection">
-                                    <h4>Upload a catalogue</h4>
-                                    <p>Download the JSON file from your preferred source in your browser, then upload it here. Uploads are saved immediately and included in database backups. Replace the file yourself when a newer catalogue is available.</p>
-                                    <p>Uploaded entries are used alongside saved URLs. Remove any blocked URL from the list above and save settings to prevent it blocking lookup.</p>
-                                    <div class="settings-field-block">
-                                        <label for="torrentCatalogueFile">Catalogue JSON file</label>
-                                        <p id="torrentCatalogueFileHelp">Hydra-compatible JSON, up to 20 MiB. A successful upload replaces the previous uploaded catalogue.</p>
-                                        <input type="file" class="form-control" id="torrentCatalogueFile" accept=".json,application/json" aria-describedby="torrentCatalogueFileHelp">
-                                    </div>
-                                    <p id="uploadedCatalogueSummary" class="catalogue-upload-summary"></p>
-                                    <div class="app-page-actions">
-                                        <button type="button" class="btn btn-secondary" id="uploadTorrentCatalogue">Upload catalogue</button>
-                                        <button type="button" class="btn btn-danger" id="removeTorrentCatalogue" hidden>Remove uploaded catalogue</button>
-                                    </div>
-                                    <p id="torrentCatalogueUploadResult" role="status" aria-live="polite"></p>
-                                </div>
-                            </div>
-                        </section>
-
-                        <section class="settings-panel" data-settings-panel="notifications" aria-labelledby="settings-notifications-title" hidden>
-                            <div class="settings-panel-heading"><span class="settings-panel-icon"><i class="fas fa-bell" aria-hidden="true"></i></span><div><p class="admin-panel-kicker">Event policy</p><h3 id="settings-notifications-title">Notification rules</h3><p>Choose which events notify users or administrators. Delivery still depends on a configured channel.</p><a class="settings-owner-link" href="{{ url_for('admin2.integrations') }}"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Configure and test email, Discord, and IGDB connections</a></div></div>
-                            <div class="settings-subsection settings-subsection--first"><h4>Event channels</h4><div class="notification-policy-matrix"><div class="notification-policy-row notification-policy-row--head"><span>Event</span><span>Inbox</span><span>Email</span><span>Browser</span><span>Discord</span></div>{% for event_type, definition in notification_events.items() %}<div class="notification-policy-row" data-notification-event="{{ event_type }}"><span><strong>{{ definition.label }}</strong><small>{{ definition.description }}</small></span>{% for channel, label in [('in_app', 'Inbox'), ('email', 'Email'), ('push', 'Browser'), ('discord', 'Discord')] %}<label><span class="visually-hidden">{{ label }} for {{ definition.label }}</span><input type="checkbox" data-notification-channel="{{ channel }}" {% if notification_policy[event_type][channel] %}checked{% endif %}></label>{% endfor %}</div>{% endfor %}</div></div>
-                            <div class="settings-callout"><i class="fas fa-mobile-screen-button" aria-hidden="true"></i><p>Browser push is enabled per device from user Settings. These rules decide when an event is created; each administrator controls where they receive it.</p></div>
-                        </section>
-                    </div>
-                </div>
-            </form>
-        </div>
-    </section>
-</main>
-   
+<main class="app-page admin-page server-settings-page settings-workspace-page" aria-labelledby="server-settings-title" data-initial-settings-section="{{ initial_section|default('general') }}">
+{{ admin_page_header('Application settings', 'Manage features and defaults for everyone using this site.', 'Settings', title_id='server-settings-title') }}
+<section class="app-surface server-settings-surface"><form id="settingsForm">
+<div class="settings-workspace"><nav class="settings-category-nav" role="tablist" aria-orientation="vertical" aria-label="Settings categories" data-responsive-section-nav data-section-label="Settings category">
+<button type="button" class="settings-category" id="settings-tab-general" data-settings-target="general" role="tab" aria-controls="settings-panel-general" aria-selected="false" tabindex="-1"><strong>General</strong><small data-settings-marker="general"></small></button>
+<button type="button" class="settings-category" id="settings-tab-scanning" data-settings-target="scanning" role="tab" aria-controls="settings-panel-scanning" aria-selected="false" tabindex="-1"><strong>Scanning</strong><small data-settings-marker="scanning"></small></button>
+<button type="button" class="settings-category" id="settings-tab-downloads" data-settings-target="downloads" role="tab" aria-controls="settings-panel-downloads" aria-selected="false" tabindex="-1"><strong>Downloads</strong><small data-settings-marker="downloads"></small></button>
+<button type="button" class="settings-category" id="settings-tab-metadata" data-settings-target="metadata" role="tab" aria-controls="settings-panel-metadata" aria-selected="false" tabindex="-1"><strong>Metadata</strong><small data-settings-marker="metadata"></small></button>
+<button type="button" class="settings-category" id="settings-tab-interface" data-settings-target="interface" role="tab" aria-controls="settings-panel-interface" aria-selected="false" tabindex="-1"><strong>Interface</strong><small data-settings-marker="interface"></small></button>
+<button type="button" class="settings-category" id="settings-tab-requests" data-settings-target="requests" role="tab" aria-controls="settings-panel-requests" aria-selected="false" tabindex="-1"><strong>Community</strong><small data-settings-marker="requests"></small></button>
+<button type="button" class="settings-category" id="settings-tab-notifications" data-settings-target="notifications" role="tab" aria-controls="settings-panel-notifications" aria-selected="false" tabindex="-1"><strong>Notifications</strong><small data-settings-marker="notifications"></small></button>
+</nav><div class="settings-panels"><section class="settings-panel" id="settings-panel-general" data-settings-panel="general" role="tabpanel" aria-labelledby="settings-tab-general" hidden>{% include "partials/settings/general.html" %}</section>
+<section class="settings-panel" id="settings-panel-scanning" data-settings-panel="scanning" role="tabpanel" aria-labelledby="settings-tab-scanning" hidden>{% include "partials/settings/scanning.html" %}</section>
+<section class="settings-panel" id="settings-panel-downloads" data-settings-panel="downloads" role="tabpanel" aria-labelledby="settings-tab-downloads" hidden>{% include "partials/settings/downloads.html" %}</section>
+<section class="settings-panel" id="settings-panel-metadata" data-settings-panel="metadata" role="tabpanel" aria-labelledby="settings-tab-metadata" hidden>{% include "partials/settings/metadata.html" %}</section>
+<section class="settings-panel" id="settings-panel-interface" data-settings-panel="interface" role="tabpanel" aria-labelledby="settings-tab-interface" hidden>{% include "partials/settings/interface.html" %}</section>
+<section class="settings-panel" id="settings-panel-requests" data-settings-panel="requests" role="tabpanel" aria-labelledby="settings-tab-requests" hidden>{% include "partials/settings/requests.html" %}</section>
+<section class="settings-panel" id="settings-panel-notifications" data-settings-panel="notifications" role="tabpanel" aria-labelledby="settings-tab-notifications" hidden>{% include "partials/settings/notifications.html" %}</section>
+{% call action_footer() %}<p id="settingsSavedNotification" role="status" aria-live="polite">No unsaved changes</p><button type="submit" id="saveSettings" class="btn btn-primary" disabled>Save general settings</button><button type="button" id="discardSettings" class="btn btn-secondary" disabled>Discard changes</button>{% endcall %}</div></div>
+</form></section><p id="settingsCompletion" class="visually-hidden" role="status" aria-live="polite"></p></main>
 <!-- Embed current_settings as JSON in a script tag -->
 <script id="currentSettings" type="application/json">{{ current_settings|tojson }}</script>
 <script id="uploadedCatalogue" type="application/json">{{ uploaded_catalogue|tojson }}</script>

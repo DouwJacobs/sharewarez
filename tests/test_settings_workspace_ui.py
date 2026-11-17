@@ -12,7 +12,7 @@ from sharewarez.utils.settings_sections import SECTION_KEYS
 
 def test_settings_have_one_rendered_owner(app, client, db_session):
     user = User(name='settings-' + uuid4().hex, email=uuid4().hex + '@test.invalid',
-                role='admin', is_email_verified=True)
+                role='admin', is_email_verified=True, password_hash='unused')
     db_session.add(user)
     db_session.commit()
     with client.session_transaction() as session:

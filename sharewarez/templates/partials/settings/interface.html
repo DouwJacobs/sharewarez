@@ -1,0 +1,11 @@
+{{ section_heading("settings-interface-title", "Navigation & display", "Choose visible destinations and display details.") }}
+<section class="settings-group"><h3>Navigation destinations</h3>
+<label class="settings-toggle"><input type="checkbox" id="showDiscovery"><span><strong>Discover</strong><small>Show curated discovery.</small></span></label><label class="settings-toggle"><input type="checkbox" id="showFavorites"><span><strong>Favorites</strong><small>Show saved games.</small></span></label><label class="settings-toggle"><input type="checkbox" id="showTrailers"><span><strong>Trailers</strong><small>Show the video feed.</small></span></label><label class="settings-toggle"><input type="checkbox" id="showHelpButton"><span><strong>Help</strong><small>Show the help destination.</small></span></label>
+</section>
+<section class="settings-group"><h3>Display details</h3>
+<label class="settings-toggle"><input type="checkbox" id="showSystemLogo"><span><strong>System logo</strong><small>Show branding in navigation.</small></span></label><label class="settings-toggle"><input type="checkbox" id="showVersion"><span><strong>Version number</strong><small>Display the running release.</small></span></label><label class="settings-toggle"><input type="checkbox" id="enableWebLinksOnDetailsPage"><span><strong>External game links</strong><small>Show web links on game details.</small></span></label>
+</section>
+<section class="settings-group"><h3>Mobile navigation</h3>
+<p>Choose the four destinations pinned before the More menu.</p><div class="mobile-nav-order-fields">{% for slot in range(1, 5) %}<div class="form-group"><label class="form-label" for="mobileNavSlot{{ slot }}">Position {{ slot }}</label><select class="form-select mobile-nav-slot" id="mobileNavSlot{{ slot }}"><option value="discover">Discover</option><option value="library">Library</option><option value="requests">Requests</option><option value="downloads">Downloads</option><option value="favorites">Favorites</option></select></div>{% endfor %}</div>
+</section>
+<p class="settings-related">Related settings: <a href="{{ url_for('admin2.branding') }}">Branding</a> · <a href="{{ url_for('admin2.manage_themes') }}">Themes</a></p>

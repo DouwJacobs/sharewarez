@@ -1,0 +1,45 @@
+/* Opt-in settings composition. Shared components own ordinary controls. */
+.settings-workspace-page :is(.settings-workspace, .admin-tab-workspace) { display:grid; grid-template-columns:208px minmax(0,1fr); gap:24px; min-height:0; }
+.settings-workspace-page :is(.settings-category-nav, .admin-tab-nav) { display:block; padding:0 20px 0 0; margin:0; border:0; border-right:1px solid var(--theme-border-color); background:transparent; box-shadow:none; }
+.settings-workspace-page :is(.settings-category, .admin-tab-link) { display:flex; align-items:center; gap:8px; width:100%; min-height:44px; padding:10px 12px; margin:0 0 4px; border:0; border-radius:6px; background:transparent; box-shadow:none; color:var(--theme-text-secondary); text-align:left; white-space:normal; }
+.settings-workspace-page :is(.settings-category.is-active, .admin-tab-link.active) { background:rgba(var(--theme-accent-rgb),.12); color:var(--theme-text-primary); }
+.settings-workspace-page :is(.settings-category, .admin-tab-link) strong { font-size:.9rem; font-weight:600; }
+.settings-workspace-page [data-settings-marker] { font-size:.75rem; }
+.settings-workspace-page :is(.settings-panels, .admin-tab-content, .settings-panel, .settings-field-grid > *, .settings-group) { min-width:0; }
+.settings-workspace-page :is(.settings-panel, .admin-tab-content) { max-width:860px; animation:none; }
+.settings-workspace-page [hidden] { display:none !important; }
+.settings-workspace-page .settings-panel-heading { display:block; margin:0 0 24px; padding:0; border:0; }
+.settings-workspace-page h2 { font-size:1.25rem; margin:0 0 8px; }
+.settings-workspace-page h3 { font-size:1rem; margin:0 0 12px; }
+.settings-workspace-page :is(p, small, .form-text) { overflow-wrap:anywhere; }
+.settings-workspace-page :is(.settings-panel-heading p, .settings-group > p, .settings-field-block p, .settings-related, .settings-toggle small) { color:var(--theme-text-secondary); font-size:.875rem; line-height:1.5; }
+.settings-workspace-page .settings-group + .settings-group { margin-top:24px; padding-top:24px; border-top:1px solid var(--theme-border-color); }
+.settings-workspace-page details.settings-group summary { min-height:44px; cursor:pointer; font-weight:600; }
+.settings-workspace-page .settings-toggle { display:grid; grid-template-columns:20px minmax(0,1fr); align-items:start; gap:12px; min-height:44px; padding:12px 0; margin:0; border:0; border-bottom:1px solid var(--theme-border-color); border-radius:0; background:transparent; box-shadow:none; cursor:pointer; }
+.settings-workspace-page .settings-toggle input { width:18px; height:18px; margin-top:3px; accent-color:var(--theme-accent-color); }
+.settings-workspace-page .settings-toggle span { display:grid; gap:3px; }
+.settings-workspace-page .settings-field-block { margin:16px 0; min-width:0; }
+.settings-workspace-page .settings-field-block > label { display:block; margin-bottom:6px; color:var(--theme-text-secondary); }
+.settings-workspace-page .settings-field-block p { margin:6px 0; }
+.settings-workspace-page .settings-inline-control { margin:16px 0; }
+.settings-workspace-page .settings-inline-control label { display:block; margin-bottom:6px; }
+.settings-workspace-page input[type=number] { max-width:240px; }
+.settings-workspace-page :is(input, select, textarea) { max-width:100%; }
+.settings-workspace-page :is(.settings-field-grid, .mobile-nav-order-fields) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.settings-workspace-page .settings-input-suffix { display:flex; align-items:center; gap:8px; }
+.settings-workspace-page .settings-related { margin-top:24px; }
+.settings-workspace-page .settings-action-footer { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin-top:24px; padding-top:20px; border-top:1px solid var(--theme-border-color); }
+.settings-workspace-page .settings-action-footer > p { flex:1 1 100%; margin:0; }
+.settings-workspace-page .admin-tab-select-wrap { display:none; }
+.settings-workspace-page .settings-error { color:var(--semantic-danger); }
+@media(max-width:1000px) {
+ .settings-workspace-page :is(.settings-workspace, .admin-tab-workspace) { grid-template-columns:minmax(0,1fr); }
+ .settings-workspace-page :is(.settings-category-nav, .admin-tab-nav)[data-responsive-tabs-ready] { display:none; }
+ .settings-workspace-page .admin-tab-select-wrap { display:grid; gap:6px; margin-bottom:16px; }
+}
+@media(max-width:760px) {
+ .settings-workspace-page :is(.settings-field-grid, .mobile-nav-order-fields) { grid-template-columns:minmax(0,1fr); }
+ .settings-workspace-page .settings-action-footer { flex-direction:column; align-items:stretch; }
+ .settings-workspace-page .settings-action-footer > .btn { width:100%; min-height:44px; }
+ .settings-workspace-page input[type=number] { max-width:100%; }
+}
