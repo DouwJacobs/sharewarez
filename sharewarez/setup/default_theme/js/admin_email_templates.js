@@ -8,6 +8,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const error = document.getElementById('emailTemplateError');
     if (!form || !subject || !body || !previewButton || !previewFrame) return;
 
+    const baseline = [subject.value, body.value];
+    let submitting = false;
+    window.addEventListener('beforeunload', event => {
+        if (!submitting && (subject.value !== baseline[0] || body.value !== baseline[1])) { event.preventDefault(); event.returnValue = ''; }
+    });
+    form.addEventListener('submit', () => { submitting = true; });
+    document.getElementById('emailTemplateSelect')?.addEventListener('change', event => { window.location.href = event.target.value; });
     document.querySelectorAll('.email-variable-chip').forEach((chip) => {
         chip.addEventListener('click', () => {
             const target = document.activeElement === subject ? subject : body;

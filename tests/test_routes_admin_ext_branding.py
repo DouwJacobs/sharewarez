@@ -35,7 +35,7 @@ def test_branding_page_renders_for_admin(client, branding_admin):
         session['_fresh'] = True
     response = client.get('/admin/branding')
     assert response.status_code == 200
-    assert b'Product branding' in response.data
+    assert b'<h1 id="branding-title">Branding</h1>' in response.data
     assert b'Save branding' in response.data
 
 

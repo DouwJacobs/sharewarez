@@ -26,3 +26,7 @@
   .section-content { grid-template-columns: 30px minmax(0, 1fr) auto; }
   .section-count { display: none; }
 }
+.discovery-sections-page .section-item { border:0; border-radius:0; background:transparent; border-bottom:1px solid var(--theme-border-color); }
+.discovery-sections-page .section-content { grid-template-columns:32px minmax(0,1fr) auto auto auto; }
+.discovery-sections-page .discovery-move-actions { display:flex; gap:8px; }
+@media(max-width:760px){.discovery-sections-page .section-content{grid-template-columns:32px minmax(0,1fr) auto;padding:12px 0}.discovery-sections-page .discovery-move-actions{grid-column:2 / -1;grid-row:2;flex-wrap:wrap}}

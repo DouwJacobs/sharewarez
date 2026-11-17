@@ -34,3 +34,5 @@
     background: transparent;
     box-shadow: none;
 }
+.attract-settings-page.settings-workspace-page .settings-section { border:0; background:transparent; padding:0; margin-top:24px; box-shadow:none; }
+.attract-settings-page.settings-workspace-page .attract-preview-summary { color:var(--theme-text-secondary); }

@@ -3,66 +3,33 @@
 
 {% block styles %}
 {{ super() }}
+<link rel="stylesheet" href="{{ 'css/settings-workspace.css'|theme_asset }}">
 <link rel="stylesheet" href="{{ 'css/admin/admin_manage_themes.css'|theme_asset }}">
 {% endblock %}
 
 {% block content %}
-<main class="app-page admin-page themes-page">
+<main class="app-page settings-workspace-page admin-page themes-page">
     {% call admin_page_header('Themes', 'Install and manage visual themes for ' ~ site_title ~ '.', 'Appearance', 'fa-palette') %}
-        <a href="{{ url_for('admin2.theme_readme') }}" class="btn btn-secondary">
-            <i class="fas fa-book-open" aria-hidden="true"></i> Theme guide
-        </a>
+        
         <a href="{{ url_for('admin2.theme_builder') }}" class="btn btn-primary">
             <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Build a theme
         </a>
-        <a href="{{ url_for('admin2.download_default_theme') }}" class="btn btn-secondary">
-            <i class="fas fa-download" aria-hidden="true"></i> Download reference
-        </a>
+        
     {% endcall %}
 
-    <section class="app-surface admin-surface themes-operations" aria-labelledby="theme-operations-title">
-        <div class="admin-section-header">
-            <div>
-                <h2 id="theme-operations-title">Theme operations</h2>
-                <p>Upload a theme package or restore all themes shipped with the application.</p>
-            </div>
-        </div>
-        <div class="themes-operation-grid">
-            <form method="POST" enctype="multipart/form-data" class="theme-operation-card theme-upload-form">
-                {{ form.hidden_tag() }}
-                <div class="theme-operation-copy">
-                    <i class="fas fa-file-zipper" aria-hidden="true"></i>
-                    <div><h3>Install a theme</h3><p>Select a valid theme ZIP package.</p></div>
-                </div>
-                <div class="theme-operation-controls">
-                    {{ form.theme_zip.label(class="visually-hidden") }}
-                    {{ form.theme_zip(class="form-control", accept=".zip") }}
-                    {{ form.submit(class="btn btn-primary") }}
-                </div>
-            </form>
 
-            <form method="POST" action="{{ url_for('admin2.reset_default_themes') }}" class="theme-operation-card theme-reset-form" onsubmit="return confirm('Restore all bundled themes? Local modifications to bundled theme files will be overwritten.');">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <div class="theme-operation-copy">
-                    <i class="fas fa-arrow-rotate-left" aria-hidden="true"></i>
-                    <div><h3>Restore bundled themes</h3><p>Replace modified built-in theme files with the shipped versions.</p></div>
-                </div>
-                <button type="submit" class="btn btn-danger"><i class="fas fa-arrow-rotate-left" aria-hidden="true"></i> Restore themes</button>
-            </form>
-        </div>
-    </section>
 
     <section class="app-surface admin-surface installed-themes-section" aria-labelledby="installed-themes-title">
         <div class="admin-section-header">
             <div>
                 <h2 id="installed-themes-title">Installed themes</h2>
-                <p>{{ themes|length }} theme{% if themes|length != 1 %}s{% endif %} available.</p>
+                <p>{{ themes|length }} theme{% if themes|length != 1 %}s{% endif %} available. The site default is separate from your personal theme.</p>
             </div>
         </div>
         <div class="themes-grid">
             {% for theme in themes %}
             <article class="theme-card{% if theme.id == site_default_theme_id %} site-default-theme{% endif %}">
-                <div class="theme-card-heading"><h3>{{ theme.name }}</h3><div class="theme-card-badges">{% if theme.id == site_default_theme_id %}<span class="badge bg-primary">Site default</span>{% endif %}<span class="badge {% if theme.id == 'default' %}bg-secondary{% elif theme.source == 'bundled' %}bg-info{% elif theme.source == 'builder' %}bg-success{% else %}bg-secondary{% endif %}">{% if theme.id == 'default' %}Built in{% elif theme.source == 'bundled' %}Bundled{% elif theme.source == 'builder' %}Created in app{% else %}Uploaded{% endif %}</span></div></div>
+                <div class="theme-card-heading"><h3>{{ theme.name }}</h3><div class="theme-card-badges">{% if theme.id == site_default_theme_id %}<span class="badge bg-primary">Site default</span>{% endif %}<span class="badge bg-secondary">{% if theme.id == 'default' %}Built in{% elif theme.source == 'bundled' %}Bundled{% elif theme.source == 'builder' %}Created in app{% else %}Uploaded{% endif %}</span></div></div>
                 <dl class="theme-meta"><div><dt>Author</dt><dd>{{ theme.author }}</dd></div><div><dt>Released</dt><dd>{{ theme.release_date }}</dd></div></dl>
                 <p>{{ theme.description }}</p>
                 <div class="theme-card-actions">
@@ -81,5 +48,23 @@
             {% endfor %}
         </div>
     </section>
-</main>
+<section class="app-surface"><h2>Install a theme</h2><form method="POST" enctype="multipart/form-data" class="theme-operation-card theme-upload-form">
+                {{ form.hidden_tag() }}
+                <div class="theme-operation-copy">
+                    <i class="fas fa-file-zipper" aria-hidden="true"></i>
+                    <div><h3>Install a theme</h3><p>Select a valid theme ZIP package.</p></div>
+                </div>
+                <div class="theme-operation-controls">
+                    {{ form.theme_zip.label(class="visually-hidden") }}
+                    {{ form.theme_zip(class="form-control", accept=".zip") }}
+                    {{ form.submit(class="btn btn-primary") }}
+                </div>
+            </form><p><a href="{{ url_for('admin2.theme_readme') }}">Theme guide</a> · <a href="{{ url_for('admin2.download_default_theme') }}">Download reference</a></p></section><section class="app-surface"><details><summary>Maintenance</summary><form method="POST" action="{{ url_for('admin2.reset_default_themes') }}" class="theme-operation-card theme-reset-form" onsubmit="return confirm('Restore all bundled themes? Local modifications to bundled theme files will be overwritten.');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="theme-operation-copy">
+                    <i class="fas fa-arrow-rotate-left" aria-hidden="true"></i>
+                    <div><h3>Restore bundled themes</h3><p>Replace modified built-in theme files with the shipped versions.</p></div>
+                </div>
+                <button type="submit" class="btn btn-danger"><i class="fas fa-arrow-rotate-left" aria-hidden="true"></i> Restore themes</button>
+            </form></details></section></main>
 {% endblock %}

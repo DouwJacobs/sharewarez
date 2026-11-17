@@ -56,3 +56,10 @@
     .email-template-form-actions { display: grid; grid-template-columns: 1fr 1fr; }
     .email-template-preview iframe { min-height: 520px; }
 }
+.email-templates-page .email-template-picker { display:none; }
+@media(max-width:1000px){
+ .email-templates-page .email-template-picker { display:grid; gap:6px; margin-bottom:16px; }
+ .email-templates-page .email-template-list { display:none; }
+ .email-templates-page .email-templates-layout { grid-template-columns:minmax(0,1fr); }
+ .email-templates-page :is(.email-template-editor,.email-template-preview) { grid-column:auto; min-width:0; }
+}

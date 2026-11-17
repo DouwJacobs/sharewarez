@@ -2,12 +2,12 @@
 {% from "partials/ui_components.html" import admin_page_header %}
 {% block content %}
 
-<main class="app-page app-page--narrow attract-settings-page" aria-labelledby="attract-settings-title">
-    {{ admin_page_header('Attract mode', 'Configure automatic trailer playback after the interface has been idle.', 'Configure', 'fa-tv', title_id='attract-settings-title') }}
+<main class="app-page settings-workspace-page app-page--narrow attract-settings-page" aria-labelledby="attract-settings-title">
+    {{ admin_page_header('Attract mode', 'Configure automatic trailer playback after the interface has been idle.', 'Settings', 'fa-tv', title_id='attract-settings-title') }}
 
     <section class="app-surface attract-settings-surface">
 
-        <div id="settingsSavedNotification" class="alert alert-success" role="alert" style="display: none;">
+        <div id="settingsSavedNotification" class="alert alert-success" role="status" aria-live="polite" style="display: none;">
             Attract mode settings saved successfully!
         </div>
 
@@ -17,18 +17,11 @@
 
         <div class="settingsform-admin">
             <form id="attractModeForm">
-                <div class="attract-settings-toolbar">
-                    <div><h2>Playback defaults</h2><p>Users can override filters and playback behavior in their own preferences.</p></div>
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save"></i> Save Settings
-                    </button>
-                </div>
+                <p>Users can override filters and playback behavior in their own preferences.</p>
 
                 <!-- Enable/Disable Section -->
                 <div class="settings-section mb-4">
-                    <h5 class="section-header">
-                        <i class="fas fa-toggle-on"></i> General Settings
-                    </h5>
+                    <h2>Activation</h2>
 
                     <div class="form-check mb-3">
                         <input class="form-check-input" type="checkbox" id="attractModeEnabled">
@@ -41,7 +34,7 @@
                     <div class="form-group">
                         <label for="idleTimeout" class="form-label d-flex align-items-center justify-content-between">
                             <span data-toggle="tooltip" title="Time in seconds before attract mode activates ({{ min_timeout }}-{{ max_timeout }} seconds)">
-                                <i class="fas fa-clock"></i> Idle Timeout
+                                Idle Timeout
                             </span>
                             <span class="badge bg-primary" id="timeoutDisplay">{{ settings.idle_timeout or 60 }} seconds</span>
                         </label>
@@ -57,16 +50,13 @@
 
                 <!-- Filter Settings Section -->
                 <div class="settings-section mb-4">
-                    <h5 class="section-header">
-                        <i class="fas fa-filter"></i> Trailer Filters
-                        <small class="text-muted">(Users can override these)</small>
-                    </h5>
+                    <h2>Trailer filters</h2>
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label for="filterLibrary" class="form-label" data-toggle="tooltip"
                                 title="Filter trailers by library">
-                                <i class="fas fa-book"></i> Library
+                                Library
                             </label>
                             <select class="form-select" id="filterLibrary">
                                 <option value="">All Libraries</option>
@@ -79,7 +69,7 @@
                         <div class="col-md-6 mb-3">
                             <label for="filterGenres" class="form-label" data-toggle="tooltip"
                                 title="Filter trailers by genres (select multiple)">
-                                <i class="fas fa-th-large"></i> Genres
+                                Genres
                             </label>
                             <select class="form-select" id="filterGenres" multiple size="5">
                                 {% for genre in filter_options.genres %}
@@ -92,7 +82,7 @@
                         <div class="col-md-6 mb-3">
                             <label for="filterThemes" class="form-label" data-toggle="tooltip"
                                 title="Filter trailers by themes (select multiple)">
-                                <i class="fas fa-palette"></i> Themes
+                                Themes
                             </label>
                             <select class="form-select" id="filterThemes" multiple size="5">
                                 {% for theme in filter_options.themes %}
@@ -105,7 +95,7 @@
                         <div class="col-md-3 mb-3">
                             <label for="filterDateFrom" class="form-label" data-toggle="tooltip"
                                 title="Only show trailers from this year onwards">
-                                <i class="fas fa-calendar-alt"></i> From Year
+                                From Year
                             </label>
                             <input type="number" class="form-control" id="filterDateFrom"
                                    placeholder="e.g., 2000"
@@ -116,7 +106,7 @@
                         <div class="col-md-3 mb-3">
                             <label for="filterDateTo" class="form-label" data-toggle="tooltip"
                                 title="Only show trailers up to this year">
-                                <i class="fas fa-calendar-check"></i> To Year
+                                To Year
                             </label>
                             <input type="number" class="form-control" id="filterDateTo"
                                    placeholder="e.g., 2024"
@@ -128,10 +118,7 @@
 
                 <!-- Auto-Play Settings Section -->
                 <div class="settings-section mb-4">
-                    <h5 class="section-header">
-                        <i class="fas fa-play-circle"></i> Auto-Play Settings
-                        <small class="text-muted">(Users can override these)</small>
-                    </h5>
+                    <h2>Playback</h2>
 
                     <div class="form-check mb-3">
                         <input class="form-check-input" type="checkbox" id="autoplayEnabled" checked>
@@ -145,7 +132,7 @@
                         <div class="col-md-6 mb-3">
                             <label for="skipFirst" class="form-label" data-toggle="tooltip"
                                 title="Skip the first N seconds of each trailer (0-300 seconds)">
-                                <i class="fas fa-forward"></i> Skip First (seconds)
+                                Skip First (seconds)
                             </label>
                             <input type="number" class="form-control" id="skipFirst"
                                    value="0" min="0" max="300" step="5">
@@ -155,7 +142,7 @@
                         <div class="col-md-6 mb-3">
                             <label for="skipAfter" class="form-label" data-toggle="tooltip"
                                 title="Skip to next trailer after N seconds (0 = disabled, max 600)">
-                                <i class="fas fa-step-forward"></i> Skip After (seconds)
+                                Skip After (seconds)
                             </label>
                             <input type="number" class="form-control" id="skipAfter"
                                    value="0" min="0" max="600" step="10">
@@ -166,10 +153,8 @@
 
                 <!-- Preview Section -->
                 <div class="settings-section mb-4">
-                    <h5 class="section-header">
-                        <i class="fas fa-eye"></i> Configuration Preview
-                    </h5>
-                    <div class="alert alert-info">
+                    <h2>Configuration preview</h2>
+                    <div class="attract-preview-summary">
                         <div id="previewText">
                             <strong>Current Configuration:</strong>
                             <ul class="mb-0 mt-2">
@@ -183,7 +168,7 @@
 
                 <div class="d-flex justify-content-end">
                     <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save"></i> Save Settings
+                        Save attract mode settings
                     </button>
                 </div>
             </form>
@@ -192,8 +177,9 @@
 </main>
 
 <!-- Include the attract mode admin JavaScript -->
+<link rel="stylesheet" href="{{ 'css/settings-workspace.css'|theme_asset }}">
 <link rel="stylesheet" href="{{ 'css/admin_attract_mode.css'|theme_asset }}">
-<script src="{{ url_for('static', filename='library/themes/' + current_theme + '/js/admin_attract_mode.js') }}"></script>
+<script src="{{ 'js/admin_attract_mode.js'|theme_asset }}"></script>
 
 <!-- Pass settings data to JavaScript -->
 <script>

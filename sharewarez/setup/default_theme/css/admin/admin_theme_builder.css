@@ -34,3 +34,10 @@
 .theme-preview-pill { width: fit-content; padding: 3px 7px; border-radius: 999px; background: color-mix(in srgb, var(--preview-accent) 18%, transparent); color: var(--preview-soft); }
 @media (max-width: 1050px) { .theme-builder-layout { grid-template-columns: 1fr; align-items: start; } .theme-builder-controls { height: auto; } }
 @media (max-width: 620px) { .theme-color-grid, .theme-preview-card-grid { grid-template-columns: 1fr; } .theme-builder-preview { grid-template-columns: 76px 1fr; } .theme-preview-nav span { display: none; } }
+.theme-builder-page.settings-workspace-page .theme-builder-layout { grid-template-columns:minmax(0,1fr) minmax(0,1.2fr); }
+.theme-builder-page.settings-workspace-page .theme-builder-controls { padding:0; border:0; background:transparent; box-shadow:none; min-width:0; }
+.theme-builder-page.settings-workspace-page .theme-color-field { border:0; border-radius:0; background:transparent; padding:8px 0; }
+.theme-builder-page.settings-workspace-page fieldset { min-width:0; padding:0; border:0; }
+.theme-builder-page.settings-workspace-page .theme-builder-preview { min-width:0; }
+@media(max-width:1000px){.theme-builder-page.settings-workspace-page .theme-builder-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.theme-builder-page.settings-workspace-page .theme-preview-content{padding:16px 10px}.theme-builder-page.settings-workspace-page .theme-builder-actions{flex-direction:column}.theme-builder-page.settings-workspace-page .theme-preview-buttons{flex-wrap:wrap}}

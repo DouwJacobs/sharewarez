@@ -3,19 +3,20 @@
 
 {% block styles %}
 {{ super() }}
+<link rel="stylesheet" href="{{ 'css/settings-workspace.css'|theme_asset }}">
 <link rel="stylesheet" href="{{ 'css/admin/admin_theme_builder.css'|theme_asset }}">
 {% endblock %}
 
 {% block content %}
-<main class="app-page admin-page theme-builder-page">
+<main class="app-page settings-workspace-page admin-page theme-builder-page">
     {% call admin_page_header('Edit visual theme' if editing else 'Build a visual theme', 'Tune the shared colors used by navigation, cards, buttons, icons, forms, and tables.', 'Appearance', 'fa-wand-magic-sparkles') %}
         <a href="{{ url_for('admin2.manage_themes') }}" class="btn btn-secondary"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to themes</a>
     {% endcall %}
 
-    <form method="post" class="theme-builder-layout" id="themeBuilderForm">
+    <form method="post" class="app-surface theme-builder-layout" id="themeBuilderForm">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <section class="admin-panel theme-builder-controls" aria-labelledby="builder-controls-title">
-            <div class="admin-panel-heading"><div><p class="admin-panel-kicker">Theme details</p><h2 id="builder-controls-title">Identity and palette</h2></div></div>
+        <section class="theme-builder-controls" aria-labelledby="builder-controls-title">
+            <div class="admin-panel-heading"><div><h2 id="builder-controls-title">Identity and palette</h2></div></div>
 
             <div class="theme-builder-field theme-builder-field-wide">
                 <label for="name">Theme name</label>
@@ -26,20 +27,8 @@
                 <textarea class="form-control" id="description" name="description" maxlength="240" rows="3" required>{{ theme.description }}</textarea>
             </div>
 
-            <div class="theme-color-grid">
-                {% for key, label in [
-                    ('accent', 'Primary accent'), ('accent_soft', 'Soft accent'),
-                    ('background', 'Page background'), ('sidebar', 'Sidebar'),
-                    ('card', 'Cards'), ('panel', 'Panels'),
-                    ('text_primary', 'Primary text'), ('text_secondary', 'Secondary text')
-                ] %}
-                <label class="theme-color-field" for="{{ key }}">
-                    <span>{{ label }}</span>
-                    <span class="theme-color-control"><input type="color" id="{{ key }}" name="{{ key }}" value="{{ theme[key] }}"><code data-color-value="{{ key }}">{{ theme[key] }}</code></span>
-                </label>
-                {% endfor %}
-            </div>
-
+{% for group, keys in [('Accent', [('accent','Primary accent'),('accent_soft','Soft accent')]), ('Surfaces', [('background','Page background'),('sidebar','Sidebar'),('card','Cards'),('panel','Panels')]), ('Text', [('text_primary','Primary text'),('text_secondary','Secondary text')])] %}
+<fieldset class="settings-group"><legend>{{ group }}</legend><div class="theme-color-grid">{% for key, label in keys %}<label class="theme-color-field" for="{{ key }}"><span>{{ label }}</span><span class="theme-color-control"><input type="color" id="{{ key }}" name="{{ key }}" value="{{ theme[key] }}"><code data-color-value="{{ key }}">{{ theme[key] }}</code></span></label>{% endfor %}</div></fieldset>{% endfor %}
             <div class="theme-builder-actions">
                 <button type="button" class="btn btn-secondary" id="resetThemePreview"><i class="fas fa-rotate-left" aria-hidden="true"></i> Reset palette</button>
                 <button type="submit" class="btn btn-primary"><i class="fas fa-floppy-disk" aria-hidden="true"></i> {{ 'Save changes' if editing else 'Create theme' }}</button>

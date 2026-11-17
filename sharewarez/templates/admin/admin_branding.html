@@ -1,17 +1,15 @@
 {% extends "base.html" %}
 {% from "partials/ui_components.html" import admin_page_header %}
 {% block content %}
+<link rel="stylesheet" href="{{ 'css/settings-workspace.css'|theme_asset }}">
 <link rel="stylesheet" href="{{ 'css/admin/admin_branding.css'|theme_asset }}">
 
-<main class="app-page admin-page branding-page" aria-labelledby="branding-title">
-    {{ admin_page_header('Branding', 'Choose the name and logo shown throughout your game library.', 'Appearance', 'fa-signature') }}
+<main class="app-page settings-workspace-page admin-page branding-page" aria-labelledby="branding-title">
+    {{ admin_page_header('Branding', 'Choose the name and logo shown throughout your game library.', 'Appearance', 'fa-signature', title_id='branding-title') }}
 
-    <form class="branding-layout" method="post" enctype="multipart/form-data">
+    <form class="app-surface branding-layout" method="post" enctype="multipart/form-data">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <section class="admin-panel branding-form-panel">
-            <div class="admin-panel-heading">
-                <div><p class="admin-panel-kicker">Identity</p><h2 id="branding-title">Product branding</h2></div>
-            </div>
+        <section class="branding-form-panel">
 
             <div class="branding-field">
                 <label for="site_title">Site title</label>
@@ -36,8 +34,8 @@
             </div>
         </section>
 
-        <aside class="admin-panel branding-preview" aria-label="Brand preview">
-            <p class="admin-panel-kicker">Preview</p>
+        <aside class="branding-preview" aria-label="Brand preview">
+            <h2>Preview</h2>
             <div class="branding-preview-logo"><img id="brandingPreviewImage" src="{{ url_for('static', filename=branding_logo) }}" alt=""></div>
             <strong id="brandingPreviewTitle">{{ branding_title }}</strong>
             <span>Game library</span>
@@ -52,10 +50,13 @@
     const input = document.getElementById('brand_logo');
     const previewImage = document.getElementById('brandingPreviewImage');
     title.addEventListener('input', () => previewTitle.textContent = title.value.trim() || 'Site title');
+    let previewUrl;
     input.addEventListener('change', () => {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
         const file = input.files[0];
-        if (file) previewImage.src = URL.createObjectURL(file);
+        if (file) { previewUrl = URL.createObjectURL(file); previewImage.src = previewUrl; }
     });
+window.addEventListener('pagehide', () => { if (previewUrl) URL.revokeObjectURL(previewUrl); });
 })();
 </script>
 {% endblock %}

@@ -1,16 +1,18 @@
 {% extends "base.html" %}
 {% from "partials/ui_components.html" import admin_page_header %}
 {% block content %}
+<link rel="stylesheet" href="{{ 'css/settings-workspace.css'|theme_asset }}">
 <link rel="stylesheet" href="{{ 'css/admin/admin_email_templates.css'|theme_asset }}">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 
-<main class="app-page app-page--wide email-templates-page" aria-labelledby="email-templates-page-title">
-    {% call admin_page_header('System email templates', 'Customize the transactional emails sent by ' ~ site_title ~ '.', 'Communication', 'fa-envelope-open-text', title_id='email-templates-page-title', class_name='email-templates-header', eyebrow_class='email-templates-eyebrow') %}
+<main class="app-page settings-workspace-page app-page--wide email-templates-page" aria-labelledby="email-templates-page-title">
+    {% call admin_page_header('System email templates', 'Customize the transactional emails sent by ' ~ site_title ~ '.', 'Messaging', 'fa-envelope-open-text', title_id='email-templates-page-title', class_name='email-templates-header', eyebrow_class='email-templates-eyebrow') %}
         <a class="btn btn-secondary" href="{{ url_for('admin2.integrations') }}#email">
             <i class="fas fa-server" aria-hidden="true"></i> SMTP settings
         </a>
     {% endcall %}
 
+<div class="email-template-picker"><label for="emailTemplateSelect">Email template</label><select id="emailTemplateSelect" class="form-select">{% for item in templates %}<option value="{{ url_for('admin2.email_templates', template=item.definition.key) }}"{% if item.definition.key == selected.definition.key %} selected{% endif %}>{{ item.definition.name }}</option>{% endfor %}</select></div><p><a href="{{ url_for('admin2.settings', section='notifications') }}">Notification rules</a></p>
     <div class="email-templates-layout">
         <nav class="app-surface email-template-list" aria-label="System email templates">
             {% for item in templates %}
@@ -34,19 +36,18 @@
                 {% if selected.is_custom %}
                 <form method="post" action="{{ url_for('admin2.reset_email_template', template_key=selected.definition.key) }}" onsubmit="return confirm('Reset this template to its built-in default?')">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <button type="submit" class="btn btn-secondary"><i class="fas fa-rotate-left" aria-hidden="true"></i> Reset</button>
+                    <button type="submit" class="btn btn-danger"><i class="fas fa-rotate-left" aria-hidden="true"></i> Restore default template</button>
                 </form>
                 {% endif %}
             </div>
 
-            <div class="email-template-variables" aria-label="Available template variables">
-                <span>Available variables</span>
+            <details><summary>Available variables</summary><div class="email-template-variables" aria-label="Available template variables">
                 {% for variable in ('site_title', 'site_url') + selected.definition.variables %}
                 <button type="button" class="email-variable-chip" data-variable="{{ variable }}" title="Insert {{ variable }}">{{ '{{ ' }}{{ variable }}{{ ' }}' }}</button>
                 {% endfor %}
             </div>
 
-            <form method="post" id="emailTemplateForm" class="email-template-form">
+            </details><form method="post" id="emailTemplateForm" class="email-template-form">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input type="hidden" name="template_key" value="{{ selected.definition.key }}">
                 <label for="emailTemplateSubject">Subject</label>
