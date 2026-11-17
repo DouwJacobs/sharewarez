@@ -134,14 +134,6 @@ ADMIN_NAVIGATION: tuple[dict[str, Any], ...] = (
                 'icon': 'fa-envelope', 'endpoint': 'admin2.email_templates',
                 'keywords': 'communication messages templates email notifications',
             },
-            {
-                'key': 'notification-rules', 'label': 'Notification rules',
-                'description': 'Choose which user and admin events send alerts.',
-                'icon': 'fa-bell', 'endpoint': 'admin2.settings',
-                'query_args': {'section': 'notifications'},
-                'keywords': 'notifications email push discord requests issues downloads alerts',
-                'match_paths': ('/admin/new_server_settings',),
-            },
         ),
     },
     {
@@ -200,11 +192,16 @@ ADMIN_NAVIGATION: tuple[dict[str, Any], ...] = (
                 'icon': 'fa-sliders', 'endpoint': 'admin2.settings',
                 'keywords': 'settings configuration policies features notifications interface',
                 'match_paths': ('/admin/new_server_settings',),
-                'exclude_query': {'section': 'notifications'},
+                'search_links': ({
+                    'key': 'notification-rules', 'label': 'Notification rules',
+                    'description': 'Choose which member and administrator events send alerts.',
+                    'query_args': {'section': 'notifications'},
+                    'keywords': 'notifications alerts email browser push discord event policy',
+                },),
             },
             {
                 'key': 'integrations', 'label': 'Integrations',
-                'description': 'Connect and test SMTP, IGDB, and Discord.',
+                'description': 'Connect email, metadata providers, Discord, and Webhooks.',
                 'icon': 'fa-plug', 'endpoint': 'admin2.integrations',
                 'keywords': 'smtp email igdb discord webhook credentials',
                 'match_paths': ('/admin/smtp_settings', '/admin/igdb_settings', '/admin/discord_settings'),
@@ -213,10 +210,105 @@ ADMIN_NAVIGATION: tuple[dict[str, Any], ...] = (
     },
 )
 
+# Nested endpoints belong to the same destination as their list/workspace.
+# Titles describe pages, never new menu destinations. This metadata also feeds
+# breadcrumbs and the route inventory; templates do not maintain another map.
+ADMIN_CHILD_PAGES = {
+    'dashboard': {'site.admin_root': 'Admin overview'},
+    'libraries': {'library.libraries': 'Libraries', 'admin2.add_library': 'Add library',
+                  'admin2.edit_library': 'Edit library',
+                  'admin2.bulk_refresh_library_images': 'Refresh library artwork',
+                  'admin2.bulk_refresh_library_metadata': 'Refresh library metadata',
+                  'main.delete_full_library': 'Delete library',
+                  'main.delete_library_progress': 'Library deletion progress',
+                  'main.check_deletion_progress': 'Library deletion progress',
+                  'apis.update_library_order': 'Library order'},
+    'scan-manager': {'main.scan_management': 'Scan manager', 'admin2.edit_filters': 'Scanning filters',
+                     'admin2.extensions': 'File extensions', 'admin2.image_queue': 'Image queue',
+                     'games.add_game_manual': 'Identify game', 'games.attach_local_candidate': 'Attach local files',
+                     'games.game_update_edit': 'Edit game update',
+                     'main.edit_game_images': 'Edit game images', 'games.game_edit': 'Edit game',
+                     'apis.browse_folders_ss': 'Browse scan folders', 'apis.manage_file_types': 'File types',
+                     'admin2.bulk_refresh_hltb': 'Refresh completion times', 'admin2.refresh_game_hltb': 'Refresh completion times',
+                     'main.delete_folder': 'Delete folder', 'main.delete_full_game': 'Delete game',
+                     'main.delete_game_route': 'Delete game', 'main.refresh_game_metadata_updates': 'Refresh game metadata',
+                     'main.toggle_ignore_status': 'Scan exclusion'},
+    'collections': {'admin2.add_collection': 'New collection', 'admin2.edit_collection': 'Edit collection'},
+    'requests': {'game_requests.admin_request_details': 'Request details', 'game_requests.admin_update_request': 'Request details',
+                 'game_requests.admin_retry_torrent_lookup': 'Torrent source lookup', 'game_requests.admin_select_torrent_source': 'Torrent source selection'},
+    'issues': {'issues.admin_issue_detail': 'Issue details', 'issues.admin_update_issue': 'Issue details',
+               'issues.add_admin_comment': 'Issue conversation', 'issues.delete_issue': 'Delete issue'},
+    'themes': {'admin2.theme_builder': 'Theme builder', 'admin2.theme_readme': 'Theme guide'},
+    'newsletter': {'admin2.view_newsletter': 'Newsletter details'},
+    'integrations': {'smtp.smtp_settings': 'Email connection', 'smtp.smtp_test': 'Email connection test',
+                     'admin2.discord_help': 'Discord help', 'admin2.discord_settings': 'Discord connection',
+                     'admin2.igdb_settings': 'Metadata providers'},
+    'settings': {'admin2.new_server_settings': 'Application settings', 'admin2.test_torrent_catalogues': 'Catalogue sources',
+                 'admin2.uploaded_torrent_catalogue': 'Uploaded catalogue'},
+    'status': {'info.admin_server_status': 'Server status', 'info.new_server_info': 'Server status'},
+}
+
+ADMIN_CHILD_PAGES['scan-manager'].update(dict.fromkeys((
+    'main.scan_folder', 'main.cancel_scan_job', 'main.restart_scan_job',
+    'main.set_default_game_image', 'main.upload_image', 'main.delete_image',
+    'main.delete_scan_job', 'main.clear_all_scan_jobs', 'main.delete_all_unmatched_folders',
+    'main.update_unmatched_folder_status', 'main.clear_unmatched_entry',
+    'main.refresh_game_images', 'main.check_image_refresh_progress',
+    'games.resolve_metadata_conflict', 'admin2.delete_filter',
+    'apis.scan_schedules', 'apis.scan_schedule', 'apis.scan_jobs_status',
+    'apis.unmatched_folders',
+), 'Scan manager'))
+ADMIN_CHILD_PAGES['libraries'].update(dict.fromkeys((
+    'apis.reorder_libraries', 'apis.move_game_to_library', 'admin2.preview_cropped_image',
+), 'Libraries'))
+ADMIN_CHILD_PAGES['downloads'] = dict.fromkeys((
+    'apis.api_delete_download_request', 'apis.bulk_download_actions', 'download.delete_download_request',
+), 'Downloads')
+ADMIN_CHILD_PAGES['requests']['game_requests.request_library_games'] = 'Game requests'
+ADMIN_CHILD_PAGES['statistics'] = {'admin2.get_hltb_statistics': 'Statistics'}
+ADMIN_CHILD_PAGES['jobs'] = dict.fromkeys(('apis.background_jobs', 'apis.background_job',
+                                         'apis.cancel_background_job', 'apis.retry_background_job'), 'Background jobs')
+
+
+def resolve_admin_owner(endpoint, path):
+    """Resolve a registered endpoint first, then the longest legacy route family."""
+    if not endpoint:
+        return None
+    for group in ADMIN_NAVIGATION:
+        for item in group['items']:
+            if endpoint == item['endpoint'] or endpoint in ADMIN_CHILD_PAGES.get(item['key'], {}):
+                return group, item
+    # API/action and legacy paths share these existing owner route families.
+    families = {
+        'libraries': ('/admin/library/', '/admin/libraries', '/admin/api/library/'),
+        'scan-manager': ('/admin/scan', '/scan_management', '/admin/edit_filters', '/admin/extensions', '/admin/image_queue', '/admin/api/image', '/admin/api/download_images', '/admin/api/delete_image', '/admin/api/clear_image', '/admin/api/fix_image'),
+        'collections': ('/admin/collections', '/admin/api/collections'),
+        'discovery': ('/admin/discovery', '/admin/api/discovery'),
+        'users': ('/admin/users', '/admin/api/user/'),
+        'invitations': ('/admin/manage_invites', '/admin/invitations'),
+        'whitelist': ('/admin/whitelist',), 'requests': ('/admin/game-requests',),
+        'issues': ('/admin/issues',), 'branding': ('/admin/branding',),
+        'themes': ('/admin/themes',), 'attract-mode': ('/admin/attract_mode',),
+        'newsletter': ('/admin/newsletter',), 'email-templates': ('/admin/email-templates',),
+        'download-cache': ('/admin/download-cache',),
+        'downloads': ('/admin/manage-downloads', '/admin/download-', '/admin/active-transfers'),
+        'jobs': ('/admin/background-jobs',), 'logs': ('/admin/system_logs', '/admin/api/system_logs'),
+        'statistics': ('/admin/statistics',),
+        'status': ('/admin/server', '/admin/new_server_info'),
+        'settings': ('/admin/settings', '/admin/new_server_settings', '/admin/torrent-catalogues'),
+        'integrations': ('/admin/integrations', '/admin/smtp', '/admin/igdb', '/admin/discord', '/admin/test_'),
+    }
+    candidates = [(len(prefix), key) for key, prefixes in families.items() for prefix in prefixes if path.startswith(prefix)]
+    if candidates:
+        key = max(candidates)[1]
+        return next((group, item) for group in ADMIN_NAVIGATION for item in group['items'] if item['key'] == key)
+    return None
+
 
 def build_admin_navigation(settings):
     """Resolve enabled admin destinations for templates and API search."""
     groups = []
+    resolved_owner = resolve_admin_owner(request.endpoint, request.path)
     for group in ADMIN_NAVIGATION:
         items = []
         for definition in group['items']:
@@ -239,7 +331,7 @@ def build_admin_navigation(settings):
                 request.args.get(key) == value
                 for key, value in item.get('exclude_query', {}).items()
             )
-            item['active'] = path_matches and query_matches and not query_excluded
+            item['active'] = (resolved_owner[1]['key'] == item['key'] if resolved_owner else path_matches) and query_matches and not query_excluded
             items.append(item)
         if items:
             resolved = dict(group)

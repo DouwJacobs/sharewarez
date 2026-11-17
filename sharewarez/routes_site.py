@@ -204,6 +204,14 @@ def index():
     # If authenticated, redirect to discover page
     return redirect(url_for('discover.discover'))
 
+@site_bp.route('/admin')
+@site_bp.route('/admin/')
+@login_required
+@admin_required
+def admin_root():
+    return redirect(url_for('site.admin_dashboard'))
+
+
 @site_bp.route('/admin/dashboard')
 @login_required
 @admin_required

@@ -40,7 +40,7 @@
         'info.admin_server_status': 'Server status',
         'games.game_edit': 'Edit game', 'main.edit_game_images': 'Edit game images'
     } %}
-    {% set document_page_title = title|default(route_titles.get(request.path) or endpoint_titles.get(request.endpoint), true) %}
+    {% set document_page_title = title|default(admin_page_context.title if is_admin_page else route_titles.get(request.path) or endpoint_titles.get(request.endpoint), true) %}
     <title>{% block title %}{% if document_page_title %}{{ document_page_title }} · {% endif %}{{ site_title }}{% endblock %}</title>
     <meta name="theme-color" content="{{ pwa_theme_color }}">
     <meta name="mobile-web-app-capable" content="yes">
@@ -150,6 +150,7 @@
 
     <link rel="stylesheet" href="{{ 'css/site/sidebar.css'|theme_asset }}">
     <link rel="stylesheet" href="{{ 'css/components.css'|theme_asset }}">
+    {% if is_admin_page %}<link rel="stylesheet" href="{{ 'css/admin/admin-workspace.css'|theme_asset }}">{% endif %}
     <link rel="stylesheet" href="{{ 'css/global-search.css'|theme_asset }}">
     <!-- Global mobile responsiveness - loaded last to override all page-specific styles -->
     <!-- Theme & polish stylesheets loaded in head to prevent Flash of Unstyled Content (FOUC) -->
@@ -214,7 +215,7 @@
         }
     </style>
 </head>
-<body class="{% if request.path.startswith('/admin') or request.endpoint in ['download.manage_downloads', 'library.admin_libraries', 'main.admin_scan_management'] %}admin-ui{% endif %}" data-enable-game-updates="{{ enable_game_updates|lower }}" data-enable-game-extras="{{ enable_game_extras|lower }}"{% if request.path == '/library' %} data-user-per-page="{{ user_per_page }}" data-user-default-sort="{{ user_default_sort }}" data-user-default-sort-order="{{ user_default_sort_order }}" data-enable-delete-game-on-disk="{{ enable_delete_game_on_disk|lower }}" data-discord-configured="{{ discord_configured|lower }}" data-discord-manual-trigger="{{ discord_manual_trigger_enabled|lower }}" data-is-admin="{{ is_admin|lower }}" data-show-play-status="{{ show_play_status|lower }}" data-current-filters="{{ filters|tojson|e }}" data-current-page="{{ current_page }}" data-total-pages="{{ pages }}"{% endif %}>
+<body class="{% if is_admin_page %}admin-ui{% endif %}" data-enable-game-updates="{{ enable_game_updates|lower }}" data-enable-game-extras="{{ enable_game_extras|lower }}"{% if request.path == '/library' %} data-user-per-page="{{ user_per_page }}" data-user-default-sort="{{ user_default_sort }}" data-user-default-sort-order="{{ user_default_sort_order }}" data-enable-delete-game-on-disk="{{ enable_delete_game_on_disk|lower }}" data-discord-configured="{{ discord_configured|lower }}" data-discord-manual-trigger="{{ discord_manual_trigger_enabled|lower }}" data-is-admin="{{ is_admin|lower }}" data-show-play-status="{{ show_play_status|lower }}" data-current-filters="{{ filters|tojson|e }}" data-current-page="{{ current_page }}" data-total-pages="{{ pages }}"{% endif %}>
 
 
 
@@ -357,17 +358,15 @@
     </div>
     {% endif %}
     {% include 'partials/flash_messages.html' %}
-    {% if (request.path.startswith('/admin') and request.path != '/admin/dashboard') or request.endpoint in ['library.admin_libraries', 'main.admin_scan_management'] %}
+    {% if is_admin_page and admin_page_context.breadcrumbs %}
     <nav class="admin-breadcrumb" aria-label="Admin navigation">
-        <a href="{{ url_for('site.admin_dashboard') }}" aria-label="Return to the admin dashboard">
-            <i class="fas fa-arrow-left" aria-hidden="true"></i>
-            <span>Admin dashboard</span>
-        </a>
-        <i class="fas fa-chevron-right admin-breadcrumb-separator" aria-hidden="true"></i>
-        <span class="admin-breadcrumb-current">{{ document_page_title or 'Administration' }}</span>
+        {% for crumb in admin_page_context.breadcrumbs %}
+        {% if not loop.first %}<span class="admin-breadcrumb-separator" aria-hidden="true">/</span>{% endif %}
+        {% if crumb.url %}<a href="{{ crumb.url }}">{{ crumb.label }}</a>{% else %}<span class="admin-breadcrumb-current" aria-current="page">{{ document_page_title }}</span>{% endif %}
+        {% endfor %}
     </nav>
     {% endif %}
-    {% if admin_navigation and (request.path.startswith('/admin') or request.path in ['/libraries', '/scan_management']) %}
+    {% if admin_navigation and is_admin_page %}
         {% include 'partials/admin_navigation.html' %}
     {% endif %}
     {% block content %}{% endblock %}

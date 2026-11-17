@@ -1,4 +1,6 @@
-from sharewarez.utils.admin_navigation import ADMIN_NAVIGATION, build_admin_navigation
+import pytest
+
+from sharewarez.utils.admin_navigation import ADMIN_NAVIGATION, build_admin_navigation, flatten_admin_navigation
 
 
 def test_admin_navigation_metadata_has_unique_groups_and_destinations():
@@ -11,26 +13,29 @@ def test_admin_navigation_metadata_has_unique_groups_and_destinations():
     assert all(item['label'] and item['description'] and item['icon'] for group in ADMIN_NAVIGATION for item in group['items'])
 
 
-def test_notification_rules_are_a_distinct_active_admin_destination(app):
+@pytest.mark.parametrize('path', ['/admin/settings', '/admin/new_server_settings'])
+def test_notification_rules_have_one_searchable_settings_owner(app, path):
     settings = {
         'enable_game_requests': True,
         'enable_game_issues': True,
         'enable_server_status': True,
         'enable_newsletter': True,
     }
-    with app.test_request_context('/admin/settings?section=notifications'):
+    with app.test_request_context(path + '?section=notifications'):
         groups = build_admin_navigation(settings)
+        search = flatten_admin_navigation(settings)
 
     messaging = next(group for group in groups if group['key'] == 'messaging')
     settings_group = next(group for group in groups if group['key'] == 'settings')
-    notification_rules = next(item for item in messaging['items'] if item['key'] == 'notification-rules')
+    notification_rules = next(item for item in search if item['key'] == 'notification-rules')
     application_settings = next(item for item in settings_group['items'] if item['key'] == 'settings')
 
     assert notification_rules['url'] == '/admin/settings?section=notifications'
-    assert notification_rules['active'] is True
-    assert application_settings['active'] is False
-    assert messaging['active'] is True
-    assert settings_group['active'] is False
+    assert application_settings['active'] is True
+    assert messaging['active'] is False
+    assert settings_group['active'] is True
+    assert sum(item['active'] for group in groups for item in group['items']) == 1
+    assert all(item['key'] != 'notification-rules' for item in messaging['items'])
 
 
 def test_feature_flags_remove_disabled_admin_destinations(app):

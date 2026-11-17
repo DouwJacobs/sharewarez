@@ -146,6 +146,8 @@ def create_app():
                 ).where(Notification.user_id == current_user.id, Notification.read_at.is_(None))
             ).one()
         global_settings = get_global_settings()
+        from sharewarez.utils.admin_page_context import admin_page_context
+        page_context = admin_page_context()
         admin_navigation = []
         if current_user.is_authenticated and current_user.role == 'admin':
             from sharewarez.utils.admin_navigation import build_admin_navigation
@@ -158,6 +160,8 @@ def create_app():
             unread_request_count=unread_request_count,
             unread_issue_count=unread_issue_count,
             admin_navigation=admin_navigation,
+            is_admin_page=page_context is not None,
+            admin_page_context=page_context,
             **global_settings,
         )
 
