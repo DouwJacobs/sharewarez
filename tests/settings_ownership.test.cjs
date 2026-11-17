@@ -50,7 +50,7 @@ function tabsHarness(hash, flash='') {
     const buttons=['email','webhooks','igdb','discord','future'].map(name => node({getAttribute:() => '#'+name}));
     const context={window:{location,addEventListener:(name,handler) => {listeners[name]=handler;}},
         history:{replaceState(a,b,hash){location.hash=hash;},pushState(a,b,hash){history.push(hash);location.hash=hash;}},
-        document:{addEventListener(name,handler){ready=handler;},querySelectorAll:() => buttons,querySelector:() => ({dataset:{initialIntegrationTab:flash}})},
+        document:{addEventListener(name,handler){ready=handler;},querySelectorAll:selector => selector.includes("data-integration-owner") ? [] : buttons,querySelector:() => ({dataset:{initialIntegrationTab:flash}})},
         bootstrap:{Tab:{getOrCreateInstance:button => ({show(){active=button.getAttribute();button.listeners['shown.bs.tab']({target:button});}})}}};
     vm.runInNewContext(source('integrations_tabs.js'),context);ready();
     return {history,location,get active(){return active;},navigate(hash){location.hash=hash;listeners.hashchange();}};

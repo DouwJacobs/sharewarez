@@ -4,42 +4,37 @@
 
 <meta name="csrf-token" content="{{ csrf_token() }}">
 
-<!-- Load individual CSS files for each integration -->
-<link rel="stylesheet" href="{{ 'css/admin/admin_manage_smtp_settings.css'|theme_asset }}">
-<link rel="stylesheet" href="{{ 'css/admin/admin_manage_igdb_settings.css'|theme_asset }}">
-<link rel="stylesheet" href="{{ 'css/admin/admin_manage_discord_settings.css'|theme_asset }}">
+<link rel="stylesheet" href="{{ 'css/settings-workspace.css'|theme_asset }}">
 <link rel="stylesheet" href="{{ 'css/admin/integrations_tabs.css'|theme_asset }}">
 <link rel="stylesheet" href="{{ 'css/admin/outbound_webhooks.css'|theme_asset }}">
 
 
 {% set initial = namespace(tab='') %}{% for message in get_flashed_messages() %}{% if 'Discord' in message %}{% set initial.tab = '#discord' %}{% endif %}{% endfor %}
-<main class="app-page admin-page integrations-page" data-initial-integration-tab="{{ initial.tab }}" aria-labelledby="integrations-title">
-    {{ admin_page_header('Integrations', 'Connect email, game metadata, and notification services.', 'Administration', 'fa-plug', title_id='integrations-title') }}
+<main class="app-page admin-page integrations-page settings-workspace-page" data-initial-integration-tab="{{ initial.tab }}" aria-labelledby="integrations-title">
+    {{ admin_page_header('Integrations', 'Connect email, game metadata, and notification services.', 'Settings', 'fa-plug', title_id='integrations-title') }}
     <section class="app-surface integrations-panel admin-tab-workspace">
 
         <!-- Nav tabs -->
-        <ul class="integrations-nav-tabs admin-tab-nav nav nav-tabs" id="integrationTabs" role="tablist" aria-label="Integration categories">
-            <li class="integrations-nav-item nav-item" role="presentation">
+        <ul class="integrations-nav-tabs admin-tab-nav nav nav-tabs" id="integrationTabs" role="tablist" aria-label="Integration categories" data-section-label="Integration"><li class="integrations-nav-item nav-item" role="presentation">
                 <button class="integrations-nav-link admin-tab-link nav-link" id="email-tab" data-bs-toggle="tab" data-bs-target="#email" type="button" role="tab" aria-controls="email" aria-selected="false">
-                    <i class="fas fa-envelope" aria-hidden="true"></i><span><strong>Email</strong><small>SMTP delivery and sender</small></span>
+                    <span><strong>Email</strong></span>
                 </button>
             </li>
-            <li class="integrations-nav-item nav-item" role="presentation">
-                <button class="integrations-nav-link admin-tab-link nav-link" id="webhooks-tab" data-bs-toggle="tab" data-bs-target="#webhooks" type="button" role="tab" aria-controls="webhooks" aria-selected="false">
-                    <i class="fas fa-diagram-project" aria-hidden="true"></i><span><strong>Webhooks</strong><small>Signed outbound events</small></span>
-                </button>
-            </li>
-            <li class="integrations-nav-item nav-item" role="presentation">
+<li class="integrations-nav-item nav-item" role="presentation">
                 <button class="integrations-nav-link admin-tab-link nav-link" id="igdb-tab" data-bs-toggle="tab" data-bs-target="#igdb" type="button" role="tab" aria-controls="igdb" aria-selected="false">
-                    <i class="fas fa-gamepad" aria-hidden="true"></i><span><strong>Metadata providers</strong><small>Provider order and credentials</small></span>
+                    <span><strong>Metadata providers</strong></span>
                 </button>
             </li>
-            <li class="integrations-nav-item nav-item" role="presentation">
+<li class="integrations-nav-item nav-item" role="presentation">
                 <button class="integrations-nav-link admin-tab-link nav-link" id="discord-tab" data-bs-toggle="tab" data-bs-target="#discord" type="button" role="tab" aria-controls="discord" aria-selected="false">
-                    <i class="fab fa-discord" aria-hidden="true"></i><span><strong>Discord</strong><small>Webhook and notifications</small></span>
+                    <span><strong>Discord</strong></span>
                 </button>
             </li>
-        </ul>
+<li class="integrations-nav-item nav-item" role="presentation">
+                <button class="integrations-nav-link admin-tab-link nav-link" id="webhooks-tab" data-bs-toggle="tab" data-bs-target="#webhooks" type="button" role="tab" aria-controls="webhooks" aria-selected="false">
+                    <span><strong>Webhooks</strong></span>
+                </button>
+            </li></ul>
 
         <!-- Tab content -->
         <div class="integrations-tab-content admin-tab-content tab-content" id="integrationTabContent">
@@ -47,9 +42,7 @@
             <!-- Email Settings Tab -->
             <div class="integrations-tab-pane tab-pane fade" id="email" role="tabpanel" aria-labelledby="email-tab">
                 <div class="tab-content-wrapper">
-                    <h4><i class="fas fa-envelope"></i><span class="integration-panel-title">SMTP email settings</span><button type="button" class="btn btn-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#smtpHelpModal" aria-label="SMTP setup help">
-                        <i class="fas fa-question-circle"></i>
-                    </button></h4>
+                    <h2><span class="integration-panel-title">SMTP email settings</span></h2>
 
                     {% include 'partials/integrations/smtp_form.html' %}
                 </div>
@@ -57,9 +50,9 @@
 
             <!-- IGDB Settings Tab -->
             <div class="integrations-tab-pane tab-pane fade" id="igdb" role="tabpanel" aria-labelledby="igdb-tab">
-                <p><a class="settings-owner-link" href="{{ url_for('admin2.settings', section='metadata') }}">Configure metadata &amp; enrichment policy</a></p>
+                
                 <div class="tab-content-wrapper">
-                    <h4><i class="fas fa-gamepad"></i><span class="integration-panel-title">Metadata providers</span></h4>
+                    <h2><span class="integration-panel-title">Metadata providers</span></h2>
 
                     {% include 'partials/integrations/igdb_form.html' %}
                 </div>
@@ -71,10 +64,8 @@
                     <div class="discord-settings-container">
                         <!-- Connection Settings Section -->
                         <div class="connection-settings-section">
-                    <h4><i class="fab fa-discord"></i><span class="integration-panel-title">Discord connection settings</span><button type="button" class="btn btn-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#discordHelpModal" aria-label="Discord setup help">
-                                <i class="fas fa-question-circle"></i>
-                            </button></h4>
-                            <p class="text-muted">Configure your Discord webhook and bot settings</p>
+                    <h2><span class="integration-panel-title">Discord connection settings</span></h2>
+                            
 
                             <div class="connection-card">
                                 {% include 'partials/integrations/discord_form.html' %}
@@ -93,7 +84,7 @@
 
         </div>
     </section>
-</main>
+<p class="settings-related"><a href="{{ url_for('admin2.settings', section='notifications') }}">Automatic notification rules</a></p></main>
 
 <!-- Embed current settings as JSON for JavaScript -->
 <script id="currentSettings" type="application/json">{{ current_settings|tojson }}</script>

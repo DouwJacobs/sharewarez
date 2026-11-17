@@ -1,4 +1,4 @@
-<form method="POST" action="{{ url_for('admin2.discord_settings') }}">
+<form data-integration-owner="discord-connection" method="POST" action="{{ url_for('admin2.discord_settings') }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
     <div class="mb-3">
@@ -20,10 +20,11 @@
     </div>
 
     <div class="integration-form-actions">
-        <button type="submit" class="btn btn-primary"><i class="fas fa-check" aria-hidden="true"></i> Save settings</button>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-check" aria-hidden="true"></i> Save Discord connection</button><button type="button" id="test-webhook-btn" class="btn btn-secondary">Test webhook</button>
     </div>
-</form>
+<p>This test sends a real message using the entered values. It does not save the connection.</p><p id="discordTestResult" role="status" aria-live="polite"></p></form>
 
+<details><summary>Setup help</summary><button type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#discordHelpModal">Open Discord setup instructions</button></details>
 <!-- Discord Help Modal -->
 <div class="modal fade" id="discordHelpModal" tabindex="-1" aria-labelledby="discordHelpModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">

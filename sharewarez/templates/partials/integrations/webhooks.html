@@ -1,10 +1,10 @@
 <div class="tab-content-wrapper webhook-workspace">
     <div class="webhook-heading">
-        <div><h4><i class="fas fa-diagram-project" aria-hidden="true"></i> Outbound webhooks</h4><p>Send privacy-aware, signed event summaries to external automation.</p></div>
+        <div><h2>Outbound webhooks</h2><p>Send privacy-aware, signed event summaries to external automation.</p></div>
         <button class="btn btn-primary" type="button" data-webhook-new>Add endpoint</button>
     </div>
 
-    <div class="webhook-editor" data-webhook-editor hidden>
+    <div class="webhook-editor" data-webhook-editor data-integration-owner="webhook-editor" hidden>
         <h5 data-webhook-editor-title>Add endpoint</h5>
         <input type="hidden" data-webhook-id>
         <div class="webhook-fields">
@@ -29,7 +29,7 @@
         {% endfor %}
     </div>
 
-    <section class="webhook-history" aria-labelledby="webhook-history-title"><h5 id="webhook-history-title">Recent deliveries</h5>
+    <p data-webhook-result role="status" aria-live="polite"></p><details class="webhook-history"><summary id="webhook-history-title">Recent deliveries</summary>
         <div class="table-responsive"><table><thead><tr><th>Endpoint</th><th>Event</th><th>Status</th><th>Attempts</th><th>Response</th><th>Created</th><th>Action</th></tr></thead><tbody>{% for delivery in webhook_deliveries %}<tr><td>{{ delivery.endpoint.name }}</td><td>{{ delivery.event.event_type }}</td><td>{{ delivery.status }}</td><td>{{ delivery.attempts }}</td><td>{{ delivery.response_status or '—' }}</td><td>{{ delivery.created_at|friendly_datetime }}</td><td>{% if delivery.status in ['failed', 'cancelled'] %}<button class="btn btn-secondary" type="button" data-webhook-retry="{{ delivery.id }}">Retry</button>{% else %}—{% endif %}</td></tr>{% else %}<tr><td colspan="7">No deliveries yet.</td></tr>{% endfor %}</tbody></table></div>
-    </section>
+    </details>
 </div>

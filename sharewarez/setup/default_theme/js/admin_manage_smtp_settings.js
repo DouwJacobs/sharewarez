@@ -1,71 +1,23 @@
-document.addEventListener('DOMContentLoaded', function() {
-    // Initialize UI elements
-    const smtpEnabledCheckbox = document.getElementById('smtp_enabled');
-    const formFields = document.querySelectorAll('.form-control');
-    const saveButton = document.querySelector('.btn-primary');
-    const testButton = document.querySelector('.btn-secondary');
-    const testResultsDiv = document.getElementById('testResults');
-
-    // Define test settings function
-    window.testSmtpSettings = function() {
-        testButton.disabled = true;
-
-        fetch('/admin/smtp_test', {
-            method: 'POST',
-            headers: CSRFUtils.getHeaders({
-                'Content-Type': 'application/json'
-            })
-        })
-        .then(response => response.json())
-        .then(data => {
-            testButton.disabled = false;
-            if (data.success) {
-                $.notify("SMTP connection successful", "success");
-                // Clear any previous test results
-                testResultsDiv.innerHTML = '';
-            } else {
-                $.notify("SMTP connection failed: " + (data.message || 'Unknown error'), "error");
-                // Clear any previous test results
-                testResultsDiv.innerHTML = '';
-            }
-        })
-        .catch(error => {
-            testButton.disabled = false;
-            $.notify("Error testing SMTP connection: " + (error.message || 'Unknown error'), "error");
-            // Clear any previous test results
-            testResultsDiv.innerHTML = '';
-        });
+document.addEventListener('DOMContentLoaded', () => {
+    const root=document.querySelector('[data-integration-owner="email"]');
+    if(!root)return;
+    const field=id=>root.querySelector('#'+id), save=field('saveSmtpButton'),test=field('testSmtpButton'),result=field('testResults');
+    let pending=false;
+    async function request(testing) {
+        if(pending)return;
+        const snapshot=window.IntegrationDrafts?.snapshot('email');
+        const payload=Object.fromEntries(['smtp_enabled','smtp_server','smtp_port','smtp_username','smtp_password','smtp_use_tls','smtp_default_sender'].map(id=>[id,field(id).type==='checkbox'?field(id).checked:field(id).value]));
+        pending=true;save.disabled=test.disabled=true;
+        result.setAttribute('role','status');result.textContent=testing?'Testing saved connection…':'Saving email settings…';
+        try{
+            const response=await fetch(testing?'/admin/smtp_test':'/admin/smtp_settings',{method:'POST',headers:CSRFUtils.getHeaders({'Content-Type':'application/json'}),...(!testing?{body:JSON.stringify(payload)}:{})});
+            const data=await response.json();
+            if(!response.ok || !(testing?data.success:data.status==='success'))throw new Error(data.message||'Email operation failed. Try again.');
+            result.textContent=testing?'Saved SMTP connection test successful.':'Email settings saved.';
+            if(!testing)window.IntegrationDrafts?.ack('email',snapshot);
+        }catch(error){result.setAttribute('role','alert');result.textContent=error.message||'Email operation failed. Try again.';}
+        finally{pending=false;save.disabled=test.disabled=false;}
     }
-
-    // Define functions in global scope
-    window.saveSmtpSettings = function() {
-        const data = {
-            smtp_enabled: document.getElementById('smtp_enabled').checked,
-            smtp_server: document.getElementById('smtp_server').value,
-            smtp_port: document.getElementById('smtp_port').value,
-            smtp_username: document.getElementById('smtp_username').value,
-            smtp_password: document.getElementById('smtp_password').value,
-            smtp_use_tls: document.getElementById('smtp_use_tls').checked,
-            smtp_default_sender: document.getElementById('smtp_default_sender').value
-        };
-
-        fetch('/admin/smtp_settings', {
-            method: 'POST',
-            headers: CSRFUtils.getHeaders({
-                'Content-Type': 'application/json'
-            }),
-            body: JSON.stringify(data)
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.status === 'success') {
-                $.notify("SMTP settings saved successfully", "success");
-            } else {
-                $.notify("Error saving SMTP settings: " + data.message, "error");
-            }
-        })
-        .catch(error => {
-            $.notify("Error saving SMTP settings: " + error, "error");
-        });
-    }
+    window.saveSmtpSettings=()=>request(false);
+    window.testSmtpSettings=()=>request(true);
 });

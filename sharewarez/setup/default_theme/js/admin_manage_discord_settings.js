@@ -1,79 +1,12 @@
-document.addEventListener('DOMContentLoaded', function() {
-    const testButton = document.createElement('button');
-    testButton.type = 'button';
-    testButton.className = 'btn btn-secondary ms-2';
-    testButton.innerHTML = '<i class="fas fa-vial" aria-hidden="true"></i> Test webhook';
-    testButton.id = 'test-webhook-btn';
-
-    // Find the form's button container and add the test button
-    const formButtons = document.querySelector(
-        '.discord-settings-container .integration-form-actions, .discord-settings-page .integration-form-actions'
-    );
-    if (formButtons) {
-        formButtons.appendChild(testButton);
-    }
-
-    testButton.addEventListener('click', async function(e) {
-        e.preventDefault();
-        const webhookUrl = document.getElementById('discord_webhook_url').value;
-        const botName = document.getElementById('discord_bot_name').value;
-        const botAvatarUrl = document.getElementById('discord_bot_avatar_url').value;
-
-        if (!webhookUrl) {
-            $.notify("Please enter a webhook URL first", {
-                className: 'error',
-                position: 'top center'
-            });
-            return;
-        }
-
-        // Get Cross-Site Request Forgery token using CSRFUtils
-        const csrfToken = CSRFUtils.getToken();
-
-        // Disable button and show loading state
-        testButton.disabled = true;
-        testButton.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Testing...';
-
-        try {
-            const response = await fetch('/admin/test_discord_webhook', {
-                method: 'POST',
-                headers: CSRFUtils.getHeaders({
-                    'Content-Type': 'application/json'
-                }),
-                body: JSON.stringify({
-                    webhook_url: webhookUrl,
-                    bot_name: botName,
-                    bot_avatar_url: botAvatarUrl
-                })
-            });
-
-            const data = await response.json();
-            if (response.ok && data.success) {
-                $.notify("Webhook test successful! Check your Discord channel.", {
-                    className: 'success',
-                    position: 'top center'
-                });
-            } else {
-                let errorMessage = data.message || "Unknown error";
-                if (response.status === 400) {
-                    errorMessage = "Invalid webhook configuration: " + errorMessage;
-                } else if (response.status === 403) {
-                    errorMessage = "Permission denied: " + errorMessage;
-                }
-                $.notify("Webhook test failed: " + errorMessage, {
-                    className: 'error',
-                    position: 'top center'
-                });
-            }
-        } catch (error) {
-            $.notify("Error testing webhook: " + error.message, {
-                className: 'error',
-                position: 'top center'
-            });
-        } finally {
-            // Reset button state
-            testButton.disabled = false;
-            testButton.innerHTML = '<i class="fas fa-vial" aria-hidden="true"></i> Test webhook';
-        }
-    });
+document.addEventListener('DOMContentLoaded', () => {
+ const button=document.getElementById('test-webhook-btn');if(!button)return;
+ button.addEventListener('click',async()=>{
+  if(button.disabled)return;
+  const result=document.getElementById('discordTestResult');
+  const value=id=>document.getElementById(id).value;
+  button.disabled=true;result.setAttribute('role','status');result.textContent='Sending test message using entered values…';
+  try{const response=await fetch('/admin/test_discord_webhook',{method:'POST',headers:CSRFUtils.getHeaders({'Content-Type':'application/json'}),body:JSON.stringify({webhook_url:value('discord_webhook_url'),bot_name:value('discord_bot_name'),bot_avatar_url:value('discord_bot_avatar_url')})});const data=await response.json();if(!response.ok||!data.success)throw Error(data.message||'Webhook test failed.');result.textContent='Test message sent. Connection settings have not been saved.';}
+  catch(error){result.setAttribute('role','alert');result.textContent=error.message;}
+  finally{button.disabled=false;}
+ });
 });

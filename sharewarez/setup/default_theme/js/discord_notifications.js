@@ -1,95 +1,13 @@
-document.addEventListener('DOMContentLoaded', function() {
-    console.log("Discord notifications DOMContentLoaded event triggered.");
-
-    const notificationForm = document.getElementById('discordNotificationForm');
-    if (!notificationForm) {
-        console.log("Discord notification form not found");
-        return;
-    }
-
-    // Initialize tooltips for the notification form
-    const tooltipTriggerList = [].slice.call(notificationForm.querySelectorAll('[data-bs-toggle="tooltip"]'));
-    tooltipTriggerList.map(function (tooltipTriggerEl) {
-        return new bootstrap.Tooltip(tooltipTriggerEl);
-    });
-
-    // Load current notification settings from the server
-    loadNotificationSettings();
-
-    // Handle form submission
-    notificationForm.addEventListener('submit', function(e) {
-        e.preventDefault();
-        console.log("Discord notification form submit event triggered.");
-
-        const notificationSettings = {
-            discordNotifyManualTrigger: document.getElementById('discordNotifyManualTrigger').checked
-        };
-
-        console.log("Notification settings to be saved:", notificationSettings);
-
-        // Show saving state
-        const submitButton = notificationForm.querySelector('button[type="submit"]');
-        const originalButtonText = submitButton.innerHTML;
-        submitButton.disabled = true;
-        submitButton.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Saving...';
-
-        fetch('/admin/discord_notifications', {
-            method: 'POST',
-            headers: CSRFUtils.getHeaders({
-                'Content-Type': 'application/json'
-            }),
-            body: JSON.stringify(notificationSettings)
-        })
-        .then(response => {
-            console.log("Fetch response received.");
-            if (response.ok) {
-                return response.json();
-            }
-            throw new Error('Network response was not ok.');
-        })
-        .then(data => {
-            console.log("Response data:", data);
-            if (data.success) {
-                $.notify("Discord notification settings saved successfully!", {
-                    className: 'success',
-                    position: 'top center'
-                });
-            } else {
-                throw new Error(data.message || 'Unknown error');
-            }
-        })
-        .catch(error => {
-            console.error('Fetch operation error:', error);
-            $.notify("Error saving Discord notification settings: " + error.message, {
-                className: 'error',
-                position: 'top center'
-            });
-        })
-        .finally(() => {
-            // Reset button state
-            submitButton.disabled = false;
-            submitButton.innerHTML = originalButtonText;
-        });
-    });
-
-    function loadNotificationSettings() {
-        // Get current settings from the embedded JSON data
-        const currentSettingsElement = document.getElementById('currentSettings');
-        if (!currentSettingsElement) {
-            console.warn("Current settings data not found in page");
-            return;
-        }
-
-        try {
-            const settings = JSON.parse(currentSettingsElement.textContent);
-            console.log("Loaded notification settings from embedded data:", settings);
-
-            // Apply settings to checkboxes
-            if (settings.discordNotifyManualTrigger !== undefined) {
-                document.getElementById('discordNotifyManualTrigger').checked = settings.discordNotifyManualTrigger;
-            }
-        } catch (error) {
-            console.error("Error parsing embedded settings data:", error);
-        }
-    }
+document.addEventListener('DOMContentLoaded',()=>{
+ const form=document.getElementById('discordNotificationForm');if(!form)return;
+ const input=document.getElementById('discordNotifyManualTrigger'),button=form.querySelector('[type=submit]'),result=document.getElementById('discordManualResult');
+ const current=JSON.parse(document.getElementById('currentSettings').textContent);if(current.discordNotifyManualTrigger!==undefined)input.checked=current.discordNotifyManualTrigger;
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();if(button.disabled)return;
+  const snapshot=window.IntegrationDrafts?.snapshot('discord-manual'),value=input.checked;
+  button.disabled=true;result.setAttribute('role','status');result.textContent='Saving manual game notifications…';
+  try{const response=await fetch('/admin/discord_notifications',{method:'POST',headers:CSRFUtils.getHeaders({'Content-Type':'application/json'}),body:JSON.stringify({discordNotifyManualTrigger:value})});const data=await response.json();if(!response.ok||!data.success)throw Error(data.message||'Could not save manual game notifications.');result.textContent='Manual game notifications saved.';window.IntegrationDrafts?.ack('discord-manual',snapshot);}
+  catch(error){result.setAttribute('role','alert');result.textContent=error.message;}
+  finally{button.disabled=false;}
+ });
 });

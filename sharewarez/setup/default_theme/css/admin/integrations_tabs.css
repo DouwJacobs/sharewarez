@@ -1,136 +1,18 @@
-/* Integrations Tabs Styling */
-.integrations-panel{padding:clamp(1rem,2.5vw,1.5rem)}
-
-.integrations-nav-tabs {
-    display:grid;
-    grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:.5rem;
-    border-bottom: 2px solid var(--theme-border-color, var(--border-light));
-    margin-bottom: 1rem;
-    padding:.35rem;
-    border:1px solid var(--theme-border-color, var(--border-light));
-    border-radius:12px;
-    background:color-mix(in srgb,var(--theme-panel-bg) 75%,transparent);
-}
-
-.integrations-nav-item {
-    margin-bottom: -2px;
-}
-
-.integrations-nav-link {
-    width:100%;
-    background: var(--theme-panel-bg, var(--bg-dark-tertiary));
-    border: 1px solid var(--theme-border-color, var(--border-light));
-    color: var(--theme-text-secondary, var(--text-light));
-    padding: 1rem 1.5rem;
-    margin:0;
-    border-radius:8px;
-    transition: all 0.3s ease;
-    font-weight: 500;
-}
-
-.integrations-nav-link:hover {
-    background: rgba(var(--theme-accent-rgb, 0, 150, 255), 0.1);
-    color: rgb(var(--theme-accent-rgb, 0, 150, 255));
-    border-color: rgba(var(--theme-accent-rgb, 0, 150, 255), 0.3);
-    transform: translateY(-2px);
-}
-
-.integrations-nav-link.active {
-    background: color-mix(in srgb, var(--theme-panel-bg, var(--bg-dark-tertiary)) 82%, var(--theme-text-primary, #f5f7ff) 5%);
-    color: rgb(var(--theme-accent-rgb, 0, 150, 255));
-    border-color: rgb(var(--theme-accent-rgb, 0, 150, 255));
-    border-bottom-color: transparent;
-}
-
-.integrations-nav-link i {
-    margin-right: 0.5rem;
-}
-
-.integrations-tab-content {
-    background: color-mix(in srgb,var(--theme-panel-bg) 72%,transparent);
-    border-radius:12px;
-    padding:clamp(1rem,3vw,2rem);
-    backdrop-filter: blur(5px);
-    border: 1px solid var(--theme-border-color, var(--border-light));
-}
-
-.integrations-tab-pane{min-height:0}.integrations-tab-pane:not(#discord) form,.integrations-tab-pane .settings-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.25rem}.integrations-tab-pane:not(#discord) form .button-group,.integrations-tab-pane:not(#discord) form>p,.integrations-tab-pane:not(#discord) form>.form-group:first-child,.integrations-tab-pane .settings-form>.form-group:first-child,.integrations-tab-pane .settings-form>.message,.integrations-tab-pane .settings-form>#testResults,.integrations-tab-pane .settings-form>.last-tested{grid-column:1/-1}.integrations-tab-pane .form-group{margin:0}.integrations-tab-pane .button-group{display:flex;flex-wrap:wrap}.integrations-tab-pane .button-group .btn{flex:1;min-width:11rem}.integrations-tab-pane .settings-form>.btn{width:100%;margin:0!important}.integrations-tab-pane input:not([type=checkbox]),.integrations-tab-pane select{width:100%}
-
-.tab-content-wrapper h4 {
-    color: var(--theme-text-primary, var(--text-white)) !important;
-    margin-bottom: 1.5rem;
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid rgba(var(--theme-accent-rgb, 0, 150, 255), 0.2);
-    display: grid;
-    grid-template-columns: 24px minmax(0, 1fr) auto;
-    align-items: center;
-    justify-content: initial;
-    gap: 10px;
-    text-align: left !important;
-}
-
-.tab-content-wrapper h4 i {
-    margin: 0;
-    color: rgb(var(--theme-accent-soft-rgb, 154, 177, 255));
-    text-align: center;
-}
-
-.tab-content-wrapper h4 .integration-panel-title {
-    color: var(--theme-text-primary, #f5f7ff) !important;
-    text-align: left;
-}
-
-/* Responsive adjustments */
-@media (max-width: 768px) {
-    .integrations-panel{padding:.75rem}.integrations-nav-tabs{grid-template-columns:1fr;max-height:none;overflow:visible}.integrations-tab-pane:not(#discord) form,.integrations-tab-pane .settings-form{grid-template-columns:1fr}.integrations-tab-pane:not(#discord) form>*,.integrations-tab-pane .settings-form>*{grid-column:1!important}
-    .integrations-nav-link {
-        padding: 0.75rem 1rem;
-        font-size: 0.9rem;
-    }
-
-    .integrations-tab-content {
-        padding: 1rem;
-    }
-
-    .tab-content-wrapper h4 {
-        grid-template-columns: 24px minmax(0, 1fr) auto;
-        align-items: center;
-    }
-}
-
-/* Align integration navigation with the shared admin settings workspace. */
-.integrations-panel.admin-tab-workspace { grid-template-columns: 240px minmax(0, 1fr); }
-.integrations-panel .integrations-nav-tabs.admin-tab-nav {
-    display: flex;
-    grid-template-columns: none;
-    gap: 6px;
-    margin: 0;
-    padding: 0 24px 0 0;
-    border: 0;
-    border-right: 1px solid rgba(var(--theme-accent-soft-rgb, 154, 177, 255), .14);
-    border-radius: 0;
-    background: transparent;
-}
-.integrations-panel .integrations-nav-item { margin: 0; }
-.integrations-panel .integrations-tab-content.admin-tab-content { backdrop-filter: none; }
-
-@media (max-width: 760px) {
-    .integrations-panel.admin-tab-workspace { grid-template-columns: 1fr; }
-    .integrations-panel .integrations-nav-tabs.admin-tab-nav {
-        flex-direction: row;
-        overflow-x: auto;
-        padding: 0 0 10px;
-        border-right: 0;
-        border-bottom: 1px solid rgba(var(--theme-accent-soft-rgb, 154, 177, 255), .14);
-    }
-}
-
-/* The integration workspace owns the panel around the connection form. */
-#content .integrations-page .connection-card {
-    padding: 0;
-    border: 0 !important;
-    border-radius: 0;
-    background: transparent !important;
-    box-shadow: none !important;
-}
+.integrations-page.settings-workspace-page .integrations-tab-content { padding:0; border:0; background:transparent; box-shadow:none; backdrop-filter:none; }
+.integrations-page.settings-workspace-page :is(.settings-form,.discord-settings-container,.connection-settings-section,.connection-card,.notification-settings-section,.provider-settings-group) { display:block; padding:0; margin:0; border:0; border-radius:0; background:transparent; box-shadow:none; min-width:0; }
+.integrations-page.settings-workspace-page .notification-settings-section { margin-top:24px; padding-top:24px; border-top:1px solid var(--theme-border-color); }
+.integrations-page.settings-workspace-page .form-group { margin:16px 0; min-width:0; }
+.integrations-page.settings-workspace-page :is(.form-group>label,legend) { display:block; margin-bottom:6px; color:var(--theme-text-secondary); }
+.integrations-page.settings-workspace-page h3 { margin-top:24px; }
+.integrations-page.settings-workspace-page :is(.button-group,.integration-form-actions) { display:flex; flex-wrap:wrap; gap:12px; margin:16px 0; }
+.integrations-page.settings-workspace-page :is(.input-glass,.form-control,.form-select) { width:100%; }
+.integrations-page.settings-workspace-page details { margin:24px 0; }
+.integrations-page.settings-workspace-page summary { min-height:44px; cursor:pointer; }
+.integrations-page.settings-workspace-page .admin-tab-link { transform:none; transition:none; }
+.integrations-page.settings-workspace-page .webhook-endpoint { background:transparent; border:0; border-bottom:1px solid var(--theme-border-color); border-radius:0; box-shadow:none; }
+.integrations-page.settings-workspace-page .webhook-fields { display:grid; grid-template-columns:minmax(0,1fr); }
+@media(max-width:760px){.integrations-page.settings-workspace-page :is(.button-group,.integration-form-actions){flex-direction:column;align-items:stretch}.integrations-page.settings-workspace-page :is(.button-group,.integration-form-actions)>.btn{width:100%}}
+.integrations-page .password-input-container { position:relative; }
+.integrations-page .password-input-container input { padding-right:48px; }
+.integrations-page .toggle-password { position:absolute; right:2px; top:1px; width:42px; height:40px; border:0; background:transparent; color:var(--theme-text-secondary); }
+.integrations-page .form-group:has(input[type=checkbox]) { display:flex; gap:12px; align-items:center; min-height:44px; border-bottom:1px solid var(--theme-border-color); }

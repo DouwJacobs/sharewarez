@@ -1,66 +1,28 @@
-<div class="settings-form">
-    <div class="form-group">
+<div class="settings-form" data-integration-owner="email"><div class="form-group">
         <label for="smtp_enabled">Enable SMTP</label>
         <input type="checkbox" id="smtp_enabled" {% if settings and settings.smtp_enabled %}checked{% endif %}>
-    </div>
-    <div class="message">
-        You must save your settings before testing.
-    </div>
-
-    <div class="button-group integration-form-actions">
-        <button type="button" class="btn btn-primary" onclick="saveSmtpSettings()"><i class="fas fa-check" aria-hidden="true"></i> Save settings</button>
-        <button type="button" class="btn btn-secondary" onclick="testSmtpSettings()"><i class="fas fa-vial" aria-hidden="true"></i> Test settings</button>
-    </div>
-
-    <!-- Test results container with improved styling -->
-    <div id="testResults" class="mt-4"></div>
-    <div class="form-group">
+    </div><h3>Connection</h3><div class="settings-field-grid"><div class="form-group">
         <label for="smtp_server">SMTP Server *</label>
         <input type="text" id="smtp_server" value="{{ settings.smtp_server if settings else '' }}" class="input-glass" required>
-        <div class="invalid-feedback">SMTP server is required when SMTP is enabled</div>
-    </div>
-
-    <div class="form-group">
+        <div class="invalid-feedback">SMTP server is required when SMTP is enabled</div></div><div class="form-group">
         <label for="smtp_port">Port</label>
         <input type="number" id="smtp_port" value="{{ settings.smtp_port if settings else 587 }}" class="input-glass">
-    </div>
-
-    <div class="form-group">
-        <label for="smtp_username">Username</label>
-        <input type="text" id="smtp_username" value="{{ settings.smtp_username if settings else '' }}" class="input-glass">
-    </div>
-
-    <div class="form-group">
-        <label for="smtp_password">Password</label>
-        <input type="password" id="smtp_password" value="{{ settings.smtp_password if settings else '' }}" class="input-glass" autocomplete="off">
-    </div>
-
-    <div class="form-group">
+    </div></div><div class="form-group">
         <label for="smtp_use_tls">Use TLS</label>
         <input type="checkbox" id="smtp_use_tls" {% if not settings or settings.smtp_use_tls %}checked{% endif %}>
-    </div>
-
-    <div class="form-group">
+    </div><h3>Authentication</h3><div class="settings-field-grid"><div class="form-group">
+        <label for="smtp_username">Username</label>
+        <input type="text" id="smtp_username" value="{{ settings.smtp_username if settings else '' }}" class="input-glass">
+    </div><div class="form-group">
+        <label for="smtp_password">Password</label>
+        <input type="password" id="smtp_password" value="{{ settings.smtp_password if settings else '' }}" class="input-glass" autocomplete="off">
+    </div></div><h3>Sender</h3><div class="form-group">
         <label for="smtp_default_sender">Default Sender Email</label>
         <input type="email" id="smtp_default_sender" value="{{ settings.smtp_default_sender if settings else '' }}" class="input-glass" autocomplete="email">
-    </div>
-
-    {% if settings and settings.smtp_last_tested %}
-    <div class="last-tested">
-        Last tested: {{ settings.smtp_last_tested.strftime('%Y-%m-%d %H:%M:%S') }}
-    </div>
-    {% endif %}
-</div>
-
-<!-- SMTP Help Modal -->
-<div class="modal fade" id="smtpHelpModal" tabindex="-1" aria-labelledby="smtpHelpModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="smtpHelpModalLabel">How to Get SMTP Server Information</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
+    </div><p data-email-dirty-help>Tests use the saved connection. Save changes before testing the new configuration.</p>
+<div class="settings-action-footer"><button type="button" id="saveSmtpButton" class="btn btn-primary" onclick="saveSmtpSettings()">Save email settings</button><button type="button" id="testSmtpButton" class="btn btn-secondary" onclick="testSmtpSettings()">Test saved connection</button></div><p id="testResults" role="status" aria-live="polite"></p>
+{% if settings and settings.smtp_last_tested %}<p>Last tested: {{ settings.smtp_last_tested.strftime('%Y-%m-%d %H:%M:%S') }}</p>{% endif %}
+<details><summary>Setup help</summary>
                 <h6>Option 1: Use Your Internet Service Provider's SMTP Server (Recommended)</h6>
                 <p>Most Internet Service Providers (ISPs) provide SMTP server access. This is typically the most reliable option for most users.</p>
                 <ul>
@@ -89,11 +51,4 @@
 
                 <div class="alert alert-info">
                     <strong>Note:</strong> Always use TLS/SSL encryption when available, and verify the port numbers with your provider.
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            </div>
-        </div>
-    </div>
-</div>
+                </div></details></div>
