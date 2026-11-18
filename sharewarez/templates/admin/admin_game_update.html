@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="{{ 'css/admin/admin_game_update.css'|theme_asset }}">
 
 <main class="app-page app-page--narrow admin-page game-update-page" aria-labelledby="game-update-title">
-    {% call admin_page_header('Edit update', game.name ~ ' · ' ~ (update.title or update.file_path.split('/')[-1]), 'Game metadata', 'fa-pen-to-square', title_id='game-update-title') %}
+    {% call admin_page_header('Edit update', game.name ~ ' · ' ~ (update.title or update.file_path.split('/')[-1]), 'Library', 'fa-pen-to-square', title_id='game-update-title') %}
         <a class="btn btn-secondary" href="{{ url_for('games.game_details', game_uuid=game.uuid) }}"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to game</a>
     {% endcall %}
 

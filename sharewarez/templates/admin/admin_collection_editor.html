@@ -1,17 +1,12 @@
 {% extends "base.html" %}
+{% from "partials/ui_components.html" import admin_page_header %}
 {% block styles %}
 {{ super() }}
 <link rel="stylesheet" href="{{ 'css/admin/admin_collections.css'|theme_asset }}">
 {% endblock %}
 {% block content %}
-<main class="app-page collections-admin-shell collection-editor-shell">
-        <header class="app-page-header collections-admin-header">
-            <div>
-                <p class="collections-eyebrow">{{ 'Featured spotlight' if collection and collection.is_featured else 'Content curation' }}</p>
-                <h1>{{ 'Edit collection' if collection else 'New collection' }}</h1>
-                <p>{% if collection and collection.is_featured %}Choose and order the games that rotate through the Discover hero.{% else %}Build an ordered group of games and choose where users see it.{% endif %}</p>
-            </div>
-        </header>
+<main class="app-page collections-admin-shell collection-editor-shell" aria-labelledby="collection-editor-title">
+        {% call admin_page_header('Edit collection' if collection else 'New collection', 'Build an ordered group of games and choose where members see it.', 'Library', title_id='collection-editor-title', class_name='collections-admin-header') %}<a class="btn btn-secondary" href="{{ url_for('admin2.collections') }}">Back to Collections</a>{% endcall %}
     <form class="app-surface collection-editor-card" method="post" data-collection-editor data-search-url="{{ url_for('admin2.search_collection_games') }}">
         {{ form.hidden_tag() }}
 
@@ -23,7 +18,7 @@
 
         <div class="collection-editor-grid">
             <section class="collection-editor-settings" aria-labelledby="collectionDetailsHeading">
-                <h2 id="collectionDetailsHeading">Collection details</h2>
+                <h2 id="collectionDetailsHeading">Identity</h2>
                 <div class="collection-field">
                     {{ form.name.label(class="form-label") }}
                     {{ form.name(class="form-control", readonly=(collection and collection.is_featured)) }}
@@ -42,17 +37,17 @@
                 {% endif %}
                 {% if not (collection and collection.is_featured) %}
                 <div class="collection-field">
-                    {{ form.parent_id.label(class="form-label") }}
-                    {{ form.parent_id(class="form-control") }}
-                    <small>Optionally nest this row under a top-level collection group.</small>
-                </div>
-                <div class="collection-field">
                     {{ form.artwork_url.label(class="form-label") }}
                     {{ form.artwork_url(class="form-control", placeholder="https://…/collection-banner.jpg") }}
                     <small>Optional banner artwork shown behind the collection heading on Discover.</small>
                 </div>
                 {% endif %}
-                {% if not (collection and collection.is_featured) %}
+                <h2>Visibility &amp; placement</h2>{% if not (collection and collection.is_featured) %}
+                <div class="collection-field">
+                    {{ form.parent_id.label(class="form-label") }}
+                    {{ form.parent_id(class="form-control") }}
+                    <small>Optionally nest this row under a top-level collection group.</small>
+                </div>
                 <div class="collection-field">
                     {{ form.visibility.label(class="form-label") }}
                     {{ form.visibility(class="form-control") }}
@@ -68,11 +63,11 @@
                     <small>Lower numbers appear first.</small>
                 </div>
                 {% endif %}
-                <label class="collection-switch">
+                <h2>Content source</h2><label class="collection-switch">
                     {{ form.is_smart() }}
                     <span><strong>Smart collection</strong><small>{% if collection and collection.is_featured %}Choose the Featured Games automatically from validated library rules.{% else %}Populate this collection automatically from validated library rules.{% endif %}</small></span>
                 </label>
-                <div class="collection-field">
+                <div data-smart-options><div class="collection-field">
                     {{ form.smart_rules.label(class="form-label") }}
                     {{ form.smart_rules(class="form-control", rows="10", placeholder='{"match":"all","conditions":[{"field":"genre","operator":"equals","value":"RPG"}]}') }}
                     <small>Fields: name, library, genre, theme, tag, platform, developer, publisher, rating, release_year, size, downloads, has_updates, and has_extras.</small>
@@ -149,7 +144,7 @@
                     {{ form.smart_limit(class="form-control", min="1", max="200") }}
                     {% if collection and collection.is_featured %}<small>The Discover carousel displays at most eight matching games.</small>{% endif %}
                 </div>
-            </section>
+            <button type="button" class="btn btn-secondary" data-smart-preview data-preview-url="{{ url_for('admin2.preview_smart_collection') }}">Preview matching games</button><p data-smart-preview-status role="status" aria-live="polite"></p><ul data-smart-preview-results></ul></div></section>
 
             <section class="collection-game-picker" aria-labelledby="collectionGamesHeading">
                 <div class="collection-picker-heading">
@@ -183,7 +178,7 @@
             </section>
         </div>
 
-        <footer class="collection-editor-actions">
+        <footer class="collection-editor-actions admin-form-footer">
             <a class="btn btn-secondary" href="{{ url_for('admin2.collections') }}">Cancel</a>
             {{ form.submit(class="btn btn-primary") }}
         </footer>

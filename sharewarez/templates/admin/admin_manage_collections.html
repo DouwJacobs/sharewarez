@@ -1,24 +1,18 @@
 {% extends "base.html" %}
+{% from "partials/ui_components.html" import admin_page_header %}
 {% block styles %}
 {{ super() }}
 <link rel="stylesheet" href="{{ 'css/admin/admin_collections.css'|theme_asset }}">
 {% endblock %}
 {% block content %}
-<main class="app-page collections-admin-shell">
-        <header class="app-page-header collections-admin-header">
-            <div>
-                <p class="collections-eyebrow">Content curation</p>
-                <h1>Collections</h1>
-                <p>Group games for discovery, browsing, and the featured spotlight.</p>
-            </div>
-            <div class="app-page-actions collection-header-actions">
+<main class="app-page collections-admin-shell" aria-labelledby="collections-title">
+        {% call admin_page_header('Collections', 'Group games for discovery, browsing, and the featured spotlight.', 'Library', title_id='collections-title', class_name='collections-admin-header') %}
                 <form method="post" action="{{ url_for('admin2.import_collection') }}" enctype="multipart/form-data">
                     {{ csrf_form.hidden_tag() }}
                     <label class="btn btn-secondary"><i class="fas fa-file-import" aria-hidden="true"></i> Import JSON<input class="visually-hidden" type="file" name="collection_file" accept="application/json,.json" required onchange="this.form.submit()"></label>
                 </form>
                 <a class="btn btn-primary" href="{{ url_for('admin2.add_collection') }}"><i class="fas fa-plus" aria-hidden="true"></i> New collection</a>
-            </div>
-        </header>
+            {% endcall %}
     <section class="app-surface collections-admin-card">
         <div class="collection-list">
             {% for collection in collections %}
@@ -55,8 +49,8 @@
             {% else %}
             <div class="collection-empty">
                 <i class="fas fa-layer-group" aria-hidden="true"></i>
-                <h2>No collections yet</h2>
-                <p>Create a collection to curate games for your users.</p>
+                <h2>No collections yet</h2><a class="btn btn-primary" href="{{ url_for('admin2.add_collection') }}">New collection</a>
+                <p>Create a collection to curate games, or import an existing JSON collection.</p>
             </div>
             {% endfor %}
         </div>

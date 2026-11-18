@@ -14,14 +14,6 @@
 <p class="admin-result-summary">{{ count }} {{ scope }} {{ noun }}</p>
 {% endmacro %}
 
-{% macro admin_action_footer() %}
-<footer class="admin-form-footer">{{ caller() }}</footer>
-{% endmacro %}
-
-{% macro admin_detail_facts(facts) %}
-<dl class="admin-detail-facts">{% for label, value in facts %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}</dl>
-{% endmacro %}
-
 {% macro admin_page_header(title, description='', eyebrow='Administration', icon='fa-sliders', actions=None, title_id=None, class_name='', eyebrow_class='', actions_class='') %}
 <header class="app-page-header admin-page-header{% if class_name %} {{ class_name }}{% endif %}">
     <div>

@@ -208,6 +208,34 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('click', event => {
         if (!event.target.closest('.collection-game-picker')) results.hidden = true;
     });
-    editor.addEventListener('submit', sync);
+    const previewButton = editor.querySelector('[data-smart-preview]');
+    previewButton?.addEventListener('click', async () => {
+        if (previewButton.disabled) return;
+        const status = editor.querySelector('[data-smart-preview-status]');
+        const list = editor.querySelector('[data-smart-preview-results]');
+        previewButton.disabled = true; status.textContent = 'Finding matching games…';
+        try {
+            const response = await fetch(previewButton.dataset.previewUrl, {method:'POST',headers:CSRFUtils.getHeaders({'Content-Type':'application/json'}),body:JSON.stringify({rules:editor.elements.smart_rules.value,sort:editor.elements.smart_sort.value,sort_order:editor.elements.smart_sort_order.value,limit:editor.elements.smart_limit.value})});
+            const data = await response.json();
+            if (!response.ok) throw Error(data.error || 'Could not preview this collection.');
+            list.replaceChildren();
+            data.games.forEach(game => { const item = document.createElement('li'); item.textContent = game.name; list.append(item); });
+            status.textContent = `${data.count} matching games in this preview. Preview does not save the collection.`;
+        } catch (error) { status.textContent = error.message; }
+        finally { previewButton.disabled = false; }
+    });
+    sync();
+    const baseline = JSON.stringify([...new FormData(editor).entries()]);
+    let submitting = false;
+    window.addEventListener('beforeunload', event => {
+        sync();
+        if (!submitting && JSON.stringify([...new FormData(editor).entries()]) !== baseline) { event.preventDefault(); event.returnValue = ''; }
+    });
+    const smart = editor.querySelector('[name="is_smart"]');
+    const smartOptions = editor.querySelector('[data-smart-options]');
+    const manual = editor.querySelector('.collection-game-picker');
+    function sourceMode() { if (smartOptions) smartOptions.hidden = !smart.checked; manual.hidden = smart.checked; }
+    smart.addEventListener('change', sourceMode); sourceMode();
+    editor.addEventListener('submit', () => { sync(); submitting = true; });
     sync();
 });

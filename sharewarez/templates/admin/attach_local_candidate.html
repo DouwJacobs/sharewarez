@@ -1,8 +1,9 @@
 {% extends 'base.html' %}
+{% from 'partials/ui_components.html' import admin_page_header %}
 {% block title %}Attach local game files{% endblock %}
 {% block content %}
-<main class="app-page app-page--standard">
-  <header class="app-page-header"><h1>Attach local files to existing game</h1></header>
+<main class="app-page app-page--narrow" aria-labelledby="attach-local-title">
+  {% call admin_page_header('Attach local files', 'Confirm the existing game and scanned path before attaching files.', 'Library', title_id='attach-local-title') %}<a class="btn btn-secondary" href="{{ url_for('main.admin_scan_management') }}">Back to Scan manager</a>{% endcall %}
   <section class="app-surface">
     <h2>{{ game.name }}</h2>
     <dl><dt>Game library</dt><dd>{{ game.library.name }}</dd><dt>Scanned library</dt><dd>{{ folder.library.name if folder.library else 'Unknown' }}</dd><dt>Local path</dt><dd>{{ folder.folder_path }}</dd></dl>

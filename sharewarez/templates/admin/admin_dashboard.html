@@ -1,18 +1,11 @@
 {% extends "base.html" %}
+{% from "partials/ui_components.html" import admin_page_header %}
 
 {% block content %}
 <link rel="stylesheet" href="{{ 'css/admin/admin_dashboard.css'|theme_asset }}">
 
 <main class="app-page admin-overview" aria-labelledby="admin-dashboard-title">
-    <header class="app-page-header admin-overview-header">
-        <div>
-            <h1 id="admin-dashboard-title">Admin overview</h1>
-            <p>Work that needs attention and the current state of this instance.</p>
-        </div>
-        <div class="app-page-actions">
-            <a class="btn btn-secondary" href="{{ url_for('admin2.settings') }}">Settings</a>
-        </div>
-    </header>
+    {% call admin_page_header('Admin overview', 'Work that needs attention and the current state of this instance.', 'Overview', title_id='admin-dashboard-title', class_name='admin-overview-header') %}<a class="btn btn-secondary" href="{{ url_for('admin2.settings') }}">Settings</a>{% endcall %}
 
     <section class="admin-overview-metrics" aria-label="Needs attention summary">
         {% for metric in dashboard_metrics %}
@@ -66,7 +59,7 @@
         <div>
             <a href="{{ url_for('admin2.add_library') }}"><i class="fas fa-plus" aria-hidden="true"></i>Add library</a>
             <a href="{{ url_for('main.admin_scan_management', active_tab='manual') }}"><i class="fas fa-magnifying-glass" aria-hidden="true"></i>Run a scan</a>
-            <a href="{{ url_for('admin2.manage_invites') }}"><i class="fas fa-user-plus" aria-hidden="true"></i>Invite a user</a>
+            <a href="{{ url_for('admin2.manage_invites') }}"><i class="fas fa-user-plus" aria-hidden="true"></i>Invite user</a>
         </div>
     </section>
 </main>
