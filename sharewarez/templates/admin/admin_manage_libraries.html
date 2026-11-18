@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/ui_components.html" import admin_page_header, admin_result_summary %}
 {% block styles %}
 {{ super() }}
 <link rel="stylesheet" href="{{ 'css/admin/admin_manage_libraries.css'|theme_asset }}">
@@ -7,7 +8,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
 
-<main class="app-page admin-manage-libraries-page" data-base-delete-url="{{ url_for('main.delete_full_library', library_uuid='') }}" data-delete-url="#" data-progress-url="{{ url_for('main.delete_library_progress', job_id='') }}" data-check-progress-url="{{ url_for('main.check_deletion_progress', job_id='') }}">
+<main class="app-page admin-manage-libraries-page" aria-labelledby="admin-libraries-title" data-base-delete-url="{{ url_for('main.delete_full_library', library_uuid='') }}" data-delete-url="#" data-progress-url="{{ url_for('main.delete_library_progress', job_id='') }}" data-check-progress-url="{{ url_for('main.check_deletion_progress', job_id='') }}">
     <!-- Loading Spinner with Progress -->
     <div id="deleteSpinner" class="spinner-overlay" style="display: none;">
         <div class="spinner-container">
@@ -40,24 +41,15 @@
         </div>
     </div>
 </div>
-<header class="app-page-header libraries-management-header">
-                <div>
-                    <p class="libraries-management-eyebrow">Collection management</p>
-                    <h1>Game Libraries</h1>
-                    <p>Organize libraries, edit their settings, and start a scan.</p>
-                </div>
-                <div class="app-page-actions"><a href="{{ url_for('admin2.add_library') }}" class="btn btn-primary">
-                    <i class="fas fa-plus" aria-hidden="true"></i> Add Library
-                </a></div>
-</header>
+{% call admin_page_header('Libraries', 'Organize libraries, edit their settings, and start a scan.', 'Library', title_id='admin-libraries-title', class_name='libraries-management-header') %}<a href="{{ url_for('admin2.add_library') }}" class="btn btn-primary">Add library</a>{% endcall %}
 <section class="app-surface admin_manage_libraries-library-container">
-            <div class="table-responsive libraries-table-wrapper">
+            {{ admin_result_summary(libraries|length, "libraries") }}<p id="libraryOrderStatus" role="status" aria-live="polite"></p><div class="table-responsive libraries-table-wrapper">
             <table class="libraries-table" id="librariesTable">
             <thead>
                 <tr>
                     <th class="library-drag-column"><span class="visually-hidden">Order</span></th>
-                    <th>Library Name</th>
-                    <th>Games Count</th>
+                    <th>Library</th>
+                    <th>Games</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -70,12 +62,12 @@
                             </button>
                         </td>
                         <td class="library-identity-cell" data-label="Library">
-                            <img src="{{ library.image_url or url_for('static', filename='default-image.jpg') }}" alt="{{ library.name }}" class="library-cover-thumbnail me-2">
-                            <span><strong>{{ library.name }}</strong><small>{{ library.platform.value }}</small></span>
+                            <img src="{{ library.image_url or url_for('static', filename='newstyle/default_library.jpg') }}" alt="" data-fallback-src="{{ url_for('static', filename='newstyle/default_library.jpg') }}" class="library-cover-thumbnail me-2">
+                            <span><strong><a href="{{ url_for('admin2.edit_library', library_uuid=library.uuid) }}">{{ library.name }}</a></strong><small>{{ library.platform.value }}</small></span>
                         </td>
                         <td class="library-count-cell" data-label="Games"><strong>{{ library.games|length }}</strong><span>games</span></td>
                         <td class="position-relative library-actions-cell" data-label="Actions">
-                            <div class="dropdown d-inline-block" data-library-actions>
+                            <div class="library-row-actions"><div class="library-order-actions"><button type="button" class="btn btn-secondary" data-library-move="up" aria-label="Move {{ library.name }} up"{% if loop.first %} disabled{% endif %}>Move up</button><button type="button" class="btn btn-secondary" data-library-move="down" aria-label="Move {{ library.name }} down"{% if loop.last %} disabled{% endif %}>Move down</button></div><a class="btn btn-secondary" href="{{ url_for('admin2.edit_library', library_uuid=library.uuid) }}">Edit</a><a class="btn btn-secondary" href="{{ url_for('main.admin_scan_management', library_uuid=library.uuid) }}">Scan</a><div class="dropdown d-inline-block" data-library-actions>
                             <button class="library-actions-toggle" type="button" id="libMenu-{{ library.uuid }}" data-bs-toggle="dropdown" data-bs-boundary="viewport" aria-expanded="false" aria-label="Actions for {{ library.name }}">
                                     <i class="fas fa-ellipsis-v"></i>
                                 </button>
@@ -107,7 +99,7 @@
                                         </button>
                                     </li>
                                 </ul>
-                            </div>
+                            </div></div>
                         </td>
                     </tr>
                 {% endfor %}

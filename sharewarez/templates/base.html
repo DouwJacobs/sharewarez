@@ -40,7 +40,10 @@
         'info.admin_server_status': 'Server status',
         'games.game_edit': 'Edit game', 'main.edit_game_images': 'Edit game images'
     } %}
-    {% set document_page_title = title|default(admin_page_context.title if is_admin_page else route_titles.get(request.path) or endpoint_titles.get(request.endpoint), true) %}
+    {% set document_page_title = admin_page_context.title if is_admin_page else title|default(route_titles.get(request.path) or endpoint_titles.get(request.endpoint), true) %}
+    {% if is_admin_page and issue is defined %}{% set document_page_title = issue.title %}
+    {% elif is_admin_page and game_request is defined %}{% set document_page_title = game_request.game_name %}
+    {% elif is_admin_page and request.endpoint == 'admin2.view_newsletter' and newsletter is defined %}{% set document_page_title = newsletter.subject %}{% endif %}
     <title>{% block title %}{% if document_page_title %}{{ document_page_title }} · {% endif %}{{ site_title }}{% endblock %}</title>
     <meta name="theme-color" content="{{ pwa_theme_color }}">
     <meta name="mobile-web-app-capable" content="yes">
@@ -638,6 +641,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <script src="{{ 'js/attract_mode_idle.js'|theme_asset }}"></script>
 <script src="{{ 'js/global-search.js'|theme_asset }}"></script>
 <script src="{{ 'js/responsive_admin_tabs.js'|theme_asset }}"></script>
+{% if is_admin_page %}<script src="{{ 'js/admin_workspace.js'|theme_asset }}"></script>{% endif %}
 <script src="{{ 'js/pwa.js'|static_asset }}"></script>
 {% endif %}
 

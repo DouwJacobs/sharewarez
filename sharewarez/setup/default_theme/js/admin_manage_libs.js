@@ -1,4 +1,9 @@
 document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.library-cover-thumbnail[data-fallback-src]').forEach(image => {
+        const fallback = () => { image.src = image.dataset.fallbackSrc; };
+        image.addEventListener('error', fallback, {once:true});
+        if (image.complete && !image.naturalWidth) fallback();
+    });
     // Move action menus to the document layer while open. The responsive table
     // must clip its contents to retain rounded corners, but that should not
     // clip Bootstrap's floating dropdown menu.
@@ -20,55 +25,48 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
 
-    // Initialize Sortable on the libraries table
     const tbody = document.querySelector('#librariesTable tbody');
-    const libraryRows = [...tbody.querySelectorAll('tr')];
-    if (libraryRows.length < 2) {
-        const handle = tbody.querySelector('.drag-handle');
-        if (handle) {
-            handle.disabled = true;
-            handle.title = 'Add another library to enable reordering';
-            handle.setAttribute('aria-label', 'Reordering unavailable with one library');
-        }
-    } else {
-        new Sortable(tbody, {
-            handle: '.drag-handle',
-            dataIdAttr: 'data-library-uuid',
-            animation: 150,
-            ghostClass: 'library-sortable-ghost',
-            dragClass: 'library-sortable-drag',
-            onEnd: function(evt) {
-            const newOrder = Array.from(tbody.querySelectorAll('tr')).map(row => row.dataset.libraryUuid);
-            
-            // Send the new order to the server
-            fetch('/api/reorder_libraries', {
-                method: 'POST',
-                headers: CSRFUtils.getHeaders({
-                    'Content-Type': 'application/json'
-                }),
-                body: JSON.stringify({ order: newOrder })
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.status === 'success') {
-                    $.notify('Library order updated successfully', 'success');
-                } else {
-                    this.sort(libraryRows.map(row => row.dataset.libraryUuid));
-                    $.notify('Error updating library order', 'error');
-                }
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                this.sort(libraryRows.map(row => row.dataset.libraryUuid));
-                $.notify('Error updating library order', 'error');
-            });
-            }
+    const rows = () => [...tbody.querySelectorAll('tr[data-library-uuid]')];
+    let confirmed = rows(), reorderPending = false;
+    const status = document.getElementById('libraryOrderStatus');
+    function boundaries() {
+        rows().forEach((row,index,array) => {
+            row.querySelector('[data-library-move="up"]').disabled = reorderPending || index === 0;
+            row.querySelector('[data-library-move="down"]').disabled = reorderPending || index === array.length - 1;
         });
     }
+    async function saveOrder(focused) {
+        if (reorderPending) return;
+        reorderPending = true; boundaries(); sortable?.option('disabled', true);
+        status.setAttribute('role', 'status'); status.textContent = 'Saving library order…';
+        try {
+            const response = await fetch('/api/reorder_libraries', {method:'POST',headers:CSRFUtils.getHeaders({'Content-Type':'application/json'}),body:JSON.stringify({order:rows().map(row=>row.dataset.libraryUuid)})});
+            const data = await response.json();
+            if (!response.ok || data.status !== 'success') throw Error(data.message || 'Could not save library order.');
+            confirmed = rows(); status.textContent = 'Library order saved.';
+        } catch (error) { confirmed.forEach(row=>tbody.append(row)); status.setAttribute('role','alert'); status.textContent = error.message; }
+        finally {
+            reorderPending = false; boundaries(); sortable?.option('disabled', false);
+            if (focused) {
+                if (focused.disabled) (focused.closest('tr').querySelector('[data-library-move]:not(:disabled)') || focused.closest('tr').querySelector('.drag-handle')).focus();
+                else focused.focus();
+            }
+        }
+    }
+    const sortable = window.Sortable && rows().length > 1 ? new Sortable(tbody, {handle:'.drag-handle',dataIdAttr:'data-library-uuid',animation:matchMedia('(prefers-reduced-motion: reduce)').matches?0:150,onEnd:()=>saveOrder(document.activeElement)}) : null;
+    tbody.addEventListener('click',event=>{
+        const button=event.target.closest('[data-library-move]');if(!button||reorderPending)return;
+        const row=button.closest('tr');
+        if(button.dataset.libraryMove==='up'&&row.previousElementSibling)tbody.insertBefore(row,row.previousElementSibling);
+        if(button.dataset.libraryMove==='down'&&row.nextElementSibling)tbody.insertBefore(row.nextElementSibling,row);
+        saveOrder(button);
+    });
+    boundaries();
 
     // Existing delete functionality
     const spinner = document.getElementById('deleteSpinner');
     var confirmDeleteButton = document.getElementById('confirmDeleteButton');
+    let deletionPending = false;
     var deleteForm = document.createElement('form');
     deleteForm.method = 'post';
     deleteForm.style.display = 'none'; // Ensure the form isn't visible on the page.
@@ -79,30 +77,45 @@ document.addEventListener('DOMContentLoaded', function() {
     csrfInput.value = CSRFUtils.getToken(); // Ensure CSRF token is pulled from CSRFUtils
     deleteForm.appendChild(csrfInput);
 
-    var body = document.querySelector('body');
+    var body = document.querySelector('.admin-manage-libraries-page');
     var deleteAllUrl = body.getAttribute('data-delete-url');
-    var baseDeleteUrl = document.body.getAttribute('data-base-delete-url');
-    var baseProgressUrl = document.body.getAttribute('data-progress-url');
-    var baseCheckProgressUrl = document.body.getAttribute('data-check-progress-url');
+    var baseDeleteUrl = body.getAttribute('data-base-delete-url');
+    var baseProgressUrl = body.getAttribute('data-progress-url');
+    var baseCheckProgressUrl = body.getAttribute('data-check-progress-url');
 
     // Handle individual delete buttons
     document.querySelectorAll('.delete-btn').forEach(button => {
         button.addEventListener('click', function() {
-            console.log('clicked delete button');
+            if (deletionPending) return;
             var libraryUuid = this.getAttribute('data-library-uuid');
-            document.querySelector('#deleteWarningModal .modal-body').textContent = 'Are you sure you want to delete this library? This action cannot be undone.';
+            document.querySelector('#deleteWarningModal .modal-body').textContent = 'Remove this library and its game records? Related library data will be removed. This action cannot be undone.';
             deleteForm.action = baseDeleteUrl + libraryUuid;
             confirmDeleteButton.textContent = 'Confirm Delete';
 
             // show modal
-            var deleteWarningModal = new bootstrap.Modal(document.getElementById('deleteWarningModal'));
+            var deleteWarningModal = bootstrap.Modal.getOrCreateInstance(document.getElementById('deleteWarningModal'));
             deleteWarningModal.show();
 
-            confirmDeleteButton.onclick = function() {
+            confirmDeleteButton.onclick = async function() {
+                if (deletionPending) return;
+                deletionPending = true;
+                confirmDeleteButton.disabled = true;
                 // Hide the modal
                 deleteWarningModal.hide();
                 // Show the spinner with initial progress
                 spinner.style.display = 'flex';
+                try {
+                    const response = await fetch(deleteForm.action, {method:'POST',headers:CSRFUtils.getHeaders(),body:new FormData(deleteForm)});
+                    const data = await response.json();
+                    if (!response.ok || data.status !== 'started') throw Error(data.message || 'Could not delete this library.');
+                    startProgressTracking(data.job_id);
+                } catch (error) {
+                    deletionPending = false;
+                    confirmDeleteButton.disabled = false;
+                    spinner.style.display = 'none';
+                    $.notify(error.message, 'error');
+                    tbody.querySelector(`[data-library-uuid="${CSS.escape(libraryUuid)}"] .library-actions-toggle`)?.focus();
+                }
                 
                 const progressText = document.getElementById('progressText');
                 const progressBar = document.getElementById('progressBar');
@@ -193,7 +206,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 // Update progress text
                 if (data.current_game) {
-                    progressText.innerHTML = (data.message || 'Processing...') + '<br>' + data.current_game;
+                    progressText.textContent = (data.message || 'Processing...') + '\n' + data.current_game;
                 } else {
                     progressText.textContent = data.message || 'Processing...';
                 }
@@ -228,6 +241,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 
                 // Handle errors
                 if (data.status === 'error') {
+                    deletionPending = false;
+                    confirmDeleteButton.disabled = false;
                     eventSource.close();
                     spinner.style.display = 'none';
                     $.notify('Error: ' + data.message, 'error');
@@ -273,7 +288,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     
                     // Update progress text
                     if (data.current_game) {
-                        progressText.innerHTML = (data.message || 'Processing...') + '<br>' + data.current_game;
+                        progressText.textContent = (data.message || 'Processing...') + '\n' + data.current_game;
                     } else {
                         progressText.textContent = data.message || 'Processing...';
                     }
@@ -308,6 +323,8 @@ document.addEventListener('DOMContentLoaded', function() {
                     
                     // Handle errors
                     if (data.status === 'error') {
+                        deletionPending = false;
+                        confirmDeleteButton.disabled = false;
                         spinner.style.display = 'none';
                         $.notify('Error: ' + data.message, 'error');
                         return;
@@ -338,6 +355,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
+            if (this.disabled) return;
+            this.disabled = true;
             fetch(`/admin/api/library/${libraryUuid}/refresh_images`, {
                 method: 'POST',
                 headers: CSRFUtils.getHeaders({
@@ -355,7 +374,7 @@ document.addEventListener('DOMContentLoaded', function() {
             .catch(err => {
                 console.error('Error starting bulk refresh:', err);
                 $.notify('Failed to start bulk image refresh.', 'error');
-            });
+            }).finally(() => { this.disabled = false; });
         });
     });
 

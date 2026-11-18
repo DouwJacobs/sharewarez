@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 credentials: 'same-origin',
                 cache: 'no-store',
             });
-            if (!response.ok) return;
+            if (!response.ok) throw new Error('Live update unavailable');
 
             const data = await response.json();
             shell.querySelectorAll('[data-job-summary-status] strong').forEach(summary => {
@@ -47,9 +47,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             const status = shell.querySelector('.jobs-live-status');
-            if (status) status.title = `Last updated ${new Date().toLocaleTimeString()}`;
+            if (status) { status.textContent = 'Live updates'; status.title = `Last updated ${new Date().toLocaleTimeString()}`; }
         } catch (_error) {
-            // Temporary connection failures are retried on the next interval.
+            const status = shell.querySelector('.jobs-live-status');
+            if (status) status.textContent = 'Updates paused. Retrying…';
         } finally {
             refreshPending = false;
         }

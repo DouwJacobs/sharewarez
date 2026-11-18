@@ -1,10 +1,9 @@
 {% extends "base.html" %}
+{% from "partials/ui_components.html" import admin_page_header, admin_result_summary, pagination as render_pagination %}
 {% block content %}
 <link rel="stylesheet" href="{{ 'css/requests.css'|theme_asset }}">
-<main class="app-page app-stack requests-page admin-requests-page">
-    <header class="app-page-header requests-hero">
-        <div><p class="eyebrow">Administration</p><h1>Game Requests</h1><p>Browse community demand, then open a request to review and update it.</p></div>
-    </header>
+<main class="app-page app-stack requests-page admin-requests-page" aria-labelledby="admin-requests-title">
+    {{ admin_page_header('Game requests', 'Review community demand and update requests.', 'Community', title_id='admin-requests-title', class_name='requests-hero') }}
 
     <section class="app-surface request-panel admin-request-filters">
         <form id="adminRequestSearchForm" method="get">
@@ -12,7 +11,7 @@
             <input type="hidden" name="type" value="{{ selected_type }}">
             <input type="hidden" name="page" value="1">
             <div class="request-toolbar">
-                <div class="request-search-wrap admin-request-search"><i class="fas fa-magnifying-glass"></i><input id="requestAdminSearch" type="search" name="q" value="{{ search_term }}" placeholder="Search title, requester, response, or note…" autocomplete="off" aria-label="Search requests"></div>
+                <label class="request-admin-search-label" for="requestAdminSearch">Search</label><div class="request-search-wrap admin-request-search"><i class="fas fa-magnifying-glass"></i><input id="requestAdminSearch" type="search" name="q" value="{{ search_term }}" placeholder="Search title, requester, response, or note…" autocomplete="off" aria-label="Search requests"></div>
                 <label class="request-sort-label" for="requestSort">Sort
                     <select class="form-select" id="requestSort" name="sort">
                         {% for value, label in [('newest', 'Newest'), ('oldest', 'Oldest'), ('updated', 'Recently updated'), ('demand', 'Most requested'), ('title', 'Title')] %}<option value="{{ value }}"{% if selected_sort == value %} selected{% endif %}>{{ label }}</option>{% endfor %}
@@ -51,11 +50,10 @@
                     </div>
                 </div>
             </div>
-        </form>
-    </section>
-
+<div class="admin-filter-footer"><button type="submit" class="btn btn-primary">Apply filters</button><a class="btn btn-secondary" href="{{ url_for('game_requests.admin_requests') }}">Clear filters</a></div></form>
+{{ admin_result_summary(pagination.total, "requests") }}
     {% if pagination.items %}
-    <section class="admin-request-grid" aria-label="Game requests">
+    <div class="admin-request-grid" aria-label="Game requests">
         {% for item in pagination.items %}
         <a class="admin-request-tile" href="{{ url_for('game_requests.admin_request_details', request_id=item.id, status=selected_status, type=selected_type, q=search_term, sort=selected_sort, page=pagination.page) }}">
             <div class="admin-request-cover">
@@ -76,10 +74,10 @@
             </div>
         </a>
         {% endfor %}
-    </section>
+    </div>
     {% else %}<section class="request-panel empty-state"><i class="fas fa-inbox"></i><h2>No matching requests</h2><p>Try another search or status filter.</p></section>{% endif %}
 
-    {% if pagination.pages > 1 %}<nav class="request-pagination">{% for page in pagination.iter_pages() %}{% if page %}<a class="{% if page == pagination.page %}active{% endif %}" href="{{ url_for('game_requests.admin_requests', page=page, status=selected_status, type=selected_type, q=search_term, sort=selected_sort) }}">{{ page }}</a>{% else %}<span>…</span>{% endif %}{% endfor %}</nav>{% endif %}
-</main>
+{{ render_pagination(pagination, 'game_requests.admin_requests', {'status':selected_status, 'type':selected_type, 'q':search_term, 'sort':selected_sort}) }}
+</section></main>
 <script src="{{ 'js/admin_game_requests.js'|theme_asset }}"></script>
 {% endblock %}

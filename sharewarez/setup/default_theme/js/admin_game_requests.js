@@ -6,25 +6,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const requestFilterForm = document.getElementById('adminRequestSearchForm');
     const requestFilterInput = document.getElementById('requestAdminSearch');
     if (requestFilterForm && requestFilterInput) {
-        let filterTimer;
-        const requestFilterWrap = requestFilterInput.closest('.request-search-wrap');
-        const showFiltering = () => {
-            requestFilterWrap.classList.add('is-loading');
-            const icon = requestFilterWrap.querySelector('i');
-            if (icon) icon.className = 'fas fa-circle-notch fa-spin';
-        };
-        requestFilterInput.addEventListener('input', () => {
-            clearTimeout(filterTimer);
-            showFiltering();
-            filterTimer = setTimeout(() => requestFilterForm.requestSubmit(), 350);
-        });
-        requestFilterForm.addEventListener('submit', showFiltering);
-        document.getElementById('requestSort')?.addEventListener('change', () => requestFilterForm.requestSubmit());
         requestFilterForm.querySelectorAll('[data-request-filter]').forEach(select => {
             select.addEventListener('change', () => {
-                const hiddenInput = requestFilterForm.querySelector(`input[name="${select.dataset.requestFilter}"]`);
-                if (hiddenInput) hiddenInput.value = select.value;
-                requestFilterForm.requestSubmit();
+                const input = requestFilterForm.querySelector(`input[name="${select.dataset.requestFilter}"]`);
+                if (input) input.value = select.value;
             });
         });
     }
