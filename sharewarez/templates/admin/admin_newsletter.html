@@ -9,41 +9,41 @@
 {% endblock %}
 {% block content %}
 <main class="app-page newsletter-page" aria-labelledby="newsletter-page-title">
-        {{ admin_page_header('Newsletter', 'Compose a message and review previous deliveries.', 'Communication', 'fa-envelope', title_id='newsletter-page-title') }}
+        {{ admin_page_header('Newsletter', 'Compose a message and review previous deliveries.', 'Messaging', 'fa-envelope', title_id='newsletter-page-title') }}
         <section class="app-surface newsletter-compose-panel" aria-labelledby="newsletter-compose-title">
         <div class="newsletter-section-heading"><div><p class="admin-panel-kicker">New delivery</p><h2 id="newsletter-compose-title">Compose newsletter</h2></div><p>Choose recipients, write the message, and confirm before sending.</p></div>
         <form id="newsletterForm" action="" method="post" novalidate>
-            {{ form.hidden_tag() }}
+            {{ form.hidden_tag() }}{% if form.errors %}<div role="alert">{% for errors in form.errors.values() %}{% for error in errors %}<p>{{ error }}</p>{% endfor %}{% endfor %}</div>{% endif %}
             <div class="mb-3">
                 {{ form.subject.label(class="form-label", for="subject") }}
                 {{ form.subject(size=32, class="form-control input-glass", id="subject") }}
             </div>
-            
+
             <div class="mb-3">
                 {{ form.content.label(class="form-label", for="editor") }}
                 {{ form.content(id="editor", class="form-control input-glass") }}
             </div>
-            
+
             <div class="mb-3 form-check">
                 <input type="checkbox" class="form-check-input" id="selectAll">
                 <label class="form-check-label" for="selectAll">Select or clear all recipients</label>
             </div>
-            
+
             <div class="newsletter-recipient-summary" id="recipientSummary" aria-live="polite"></div>
             <div class="newsletter-recipient-list list-group mb-3" aria-label="Newsletter recipients">
             {% for user in users %}
                 <label class="list-group-item">
-                    <input class="form-check-input me-1 userCheckbox" type="checkbox" name="user" value="{{ user.email }}" checked onchange="updateRecipients()">
+                    <input class="form-check-input me-1 userCheckbox" type="checkbox" name="user" value="{{ user.email }}"{% if request.method != 'POST' or user.email in request.form.getlist('user') %} checked{% endif %} onchange="updateRecipients()">
                     {{ user.email }}
                 </label>
             {% endfor %}
             </div>
-            
+
             {{ form.recipients(class="visually-hidden") }}
-            <button type="submit" class="btn btn-primary">{{ form.send.label }}</button>
+            <p id="newsletterFormError" role="alert"></p><div class="admin-form-footer"><button type="submit" class="btn btn-primary">Review and send</button></div>
         </form>
         </section>
-        
+
        <!-- Newsletter History Table -->
        <section class="app-surface newsletter-history" aria-labelledby="newsletter-history-title">
            <div class="newsletter-section-heading"><div><p class="admin-panel-kicker">Delivery log</p><h2 id="newsletter-history-title">Newsletter history</h2></div><p>Review previous messages and their delivery status.</p></div>
@@ -65,12 +65,12 @@
                        <td data-label="Status">
                            {% if newsletter.status == 'sent' %}
                                <span class="badge bg-success">Sent</span>
-                           {% else %}
-                               <span class="badge bg-danger">Failed</span>
+                           {% elif newsletter.status == 'failed' %}
+                               <span class="badge bg-danger">Failed</span>{% else %}<span class="badge bg-secondary">{{ newsletter.status|title }}</span>
                            {% endif %}
                        </td>
                        <td data-label="Recipients">{{ newsletter.recipient_count }}</td>
-                       <td data-label="Action"><a href="{{ url_for('admin2.view_newsletter', newsletter_id=newsletter.id) }}" class="btn btn-sm btn-primary">View</a></td>
+                       <td data-label="Action"><a href="{{ url_for('admin2.view_newsletter', newsletter_id=newsletter.id, page=newsletter_pagination.page) }}" class="btn btn-sm btn-secondary">View</a></td>
                    </tr>
                    {% else %}
                    <tr>
@@ -81,52 +81,7 @@
            </table></div>
            {{ render_pagination(newsletter_pagination, 'admin2.newsletter') }}
        </section>
- </main>
+ </main><div class="modal fade" id="newsletterReviewModal" tabindex="-1" aria-labelledby="newsletterReviewTitle" aria-hidden="true"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header"><h2 id="newsletterReviewTitle">Review newsletter</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div><div class="modal-body"><h3 id="newsletterReviewSubject"></h3><p id="newsletterReviewRecipients"></p><iframe id="newsletterReviewFrame" title="Newsletter preview" sandbox></iframe></div><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Back to editing</button><button type="button" class="btn btn-primary" id="confirmSendNewsletter">Send newsletter</button></div></div></div></div>
 
-<script>
-    document.getElementById("selectAll").addEventListener("click", function(e) {
-    var userCheckboxes = document.getElementsByClassName("userCheckbox");
-    for(var i = 0; i < userCheckboxes.length; i++) {
-        userCheckboxes[i].checked = e.target.checked;
-    }
-    updateRecipients();
-});
-
-function updateRecipients() {
-    var recipients = [];
-    var checkboxes = document.querySelectorAll('input[name="user"]:checked');
-
-    for (var i = 0; i < checkboxes.length; i++) {
-        recipients.push(checkboxes[i].value);
-    }
-
-    document.querySelector('input[name="recipients"]').value = recipients.join(',');
-    document.getElementById('recipientSummary').textContent = `${recipients.length} recipient${recipients.length === 1 ? '' : 's'} selected`;
-
-    console.log('Recipients: ' + document.querySelector('input[name="recipients"]').value);
-}
-
-// Initialize CKEditor
-ClassicEditor
-    .create(document.querySelector('#editor'), {
-        toolbar: ['heading', '|', 'bold', 'italic', 'link', 'bulletedList', 'numberedList', 'blockQuote', '|', 'undo', 'redo'],
-        placeholder: 'Write your newsletter content here...',
-    })
-    .then(editor => {
-        console.log('Editor initialized');
-    })
-    .catch(error => {
-        console.error(error);
-    });
-
-updateRecipients(); 
-
-document.getElementById('newsletterForm').addEventListener('submit', function(event) {
-    const selectedCount = document.querySelectorAll('input[name="user"]:checked').length;
-    const subject = document.getElementById('subject').value.trim() || 'Untitled newsletter';
-    if (!window.confirm(`Send “${subject}” to ${selectedCount} recipient${selectedCount === 1 ? '' : 's'}?`)) {
-        event.preventDefault();
-    }
-});
-</script>
+<script src="{{ 'js/admin_newsletter.js'|theme_asset }}"></script>
 {% endblock %}

@@ -8,13 +8,13 @@
 {% endblock %}
 
 {% block content %}
-<main class="app-page settings-workspace-page admin-page themes-page">
-    {% call admin_page_header('Themes', 'Install and manage visual themes for ' ~ site_title ~ '.', 'Appearance', 'fa-palette') %}
-        
+<main class="app-page settings-workspace-page admin-page themes-page" aria-labelledby="themes-title">
+    {% call admin_page_header('Themes', 'Install and manage visual themes for ' ~ site_title ~ '.', 'Appearance', 'fa-palette', title_id='themes-title') %}
+
         <a href="{{ url_for('admin2.theme_builder') }}" class="btn btn-primary">
             <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Build a theme
         </a>
-        
+
     {% endcall %}
 
 

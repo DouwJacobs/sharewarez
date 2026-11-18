@@ -7,8 +7,8 @@
 {% endblock %}
 
 {% block content %}
-<main class="app-page admin-page theme-guide-page">
-    {% call admin_page_header('Theme development guide', 'Create a complete theme or override only the assets you want to change.', 'Appearance', 'fa-palette') %}
+<main class="app-page admin-page theme-guide-page" aria-labelledby="theme-guide-title">
+    {% call admin_page_header('Theme guide', 'Create a complete theme or override only the assets you want to change.', 'Appearance', 'fa-palette', title_id='theme-guide-title') %}
         <a href="{{ url_for('admin2.manage_themes') }}" class="btn btn-secondary"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to themes</a>
     {% endcall %}
 

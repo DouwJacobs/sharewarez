@@ -6,7 +6,7 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 
 <main class="app-page settings-workspace-page app-page--wide email-templates-page" aria-labelledby="email-templates-page-title">
-    {% call admin_page_header('System email templates', 'Customize the transactional emails sent by ' ~ site_title ~ '.', 'Messaging', 'fa-envelope-open-text', title_id='email-templates-page-title', class_name='email-templates-header', eyebrow_class='email-templates-eyebrow') %}
+    {% call admin_page_header('Email templates', 'Customize the transactional emails sent by ' ~ site_title ~ '.', 'Messaging', 'fa-envelope-open-text', title_id='email-templates-page-title', class_name='email-templates-header', eyebrow_class='email-templates-eyebrow') %}
         <a class="btn btn-secondary" href="{{ url_for('admin2.integrations') }}#email">
             <i class="fas fa-server" aria-hidden="true"></i> SMTP settings
         </a>

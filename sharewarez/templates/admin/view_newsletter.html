@@ -6,8 +6,8 @@
 {% endblock %}
 {% block content %}
 <main class="app-page app-page--narrow admin-page newsletter-detail-page" aria-labelledby="newsletter-detail-title">
-    {% call admin_page_header(newsletter.subject, 'Review the delivery details and message content.', 'Communication', 'fa-envelope-open-text', title_id='newsletter-detail-title') %}
-        <a href="{{ url_for('admin2.newsletter') }}" class="btn btn-secondary"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to newsletters</a>
+    {% call admin_page_header(newsletter.subject, 'Review the delivery details and message content.', 'Messaging', 'fa-envelope-open-text', title_id='newsletter-detail-title') %}
+        <a href="{{ url_for('admin2.newsletter', page=return_page) }}" class="btn btn-secondary"><i class="fas fa-arrow-left" aria-hidden="true"></i> Back to Newsletter</a>
     {% endcall %}
 
     <section class="app-surface newsletter-detail-surface">
@@ -25,7 +25,7 @@
         </dl>
         {% if newsletter.status != 'sent' and newsletter.error_message %}<div class="alert alert-danger newsletter-delivery-error"><strong>Delivery error:</strong> {{ newsletter.error_message }}</div>{% endif %}
 
-        <div class="newsletter-content newsletter-detail-content">
+        <details><summary>Recipients</summary><ul>{% for recipient in newsletter.recipients or [] %}<li>{{ recipient }}</li>{% endfor %}</ul></details><div class="newsletter-content newsletter-detail-content">
             <h2>Message</h2>
             {{ newsletter.content|safe }}
         </div>

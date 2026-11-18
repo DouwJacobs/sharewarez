@@ -7,8 +7,8 @@
 {% endblock %}
 
 {% block content %}
-<main class="app-page admin-page admin-help-page">
-    {{ admin_page_header('Administrator guide', 'Common workflows, feature reference, and troubleshooting for ' ~ site_title ~ ' administrators.', 'Documentation', 'fa-book-open') }}
+<main class="app-page admin-page admin-help-page" aria-labelledby="admin-guide-title">
+    {{ admin_page_header('Administrator guide', 'Common workflows, feature reference, and troubleshooting for ' ~ site_title ~ ' administrators.', 'Help', 'fa-book-open', title_id='admin-guide-title') }}
 
     <nav class="admin-surface help-quick-links" aria-label="Help topics">
         <a href="#quick-start"><i class="fas fa-rocket" aria-hidden="true"></i> Quick start</a>

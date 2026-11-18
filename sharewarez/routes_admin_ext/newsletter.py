@@ -36,7 +36,7 @@ def newsletter():
     users = db.session.execute(select(User)).scalars().all()
     if form.validate_on_submit():
         # First create the newsletter record
-        recipients = form.recipients.data.split(',')        
+        recipients = form.recipients.data.split(',')
         new_newsletter = Newsletter(
             subject=form.subject.data,
             content=form.content.data,
@@ -53,20 +53,21 @@ def newsletter():
             msg = MailMessage(form.subject.data, sender=settings_record.smtp_default_sender)
             msg.html = form.content.data
             msg.recipients = recipients
-            
+
             mail.send(msg)
-            
+
             # Update status to sent
             new_newsletter.status = 'sent'
             db.session.commit()
             flash('Newsletter sent successfully!', 'success')
+            return redirect(url_for('admin2.newsletter'))
         except Exception as e:
             new_newsletter.status = 'failed'
             new_newsletter.error_message = str(e)
             db.session.commit()
             flash(str(e), 'error')
-        return redirect(url_for('admin2.newsletter'))
-    
+        # Render the submitted form after a failure so its draft is recoverable.
+
     # Keep the growing history bounded while retaining the full recipient list
     # required by the newsletter composer.
     history_page = request.args.get('page', 1, type=int)
@@ -95,6 +96,7 @@ def newsletter():
 @admin_required
 def view_newsletter(newsletter_id):
     newsletter = db.session.get(Newsletter, newsletter_id) or abort(404)
-    return render_template('admin/view_newsletter.html', 
-                         title='View Newsletter',
+    return render_template('admin/view_newsletter.html',
+                         title=newsletter.subject,
+                         return_page=max(request.args.get('page', 1, type=int), 1),
                          newsletter=newsletter)
