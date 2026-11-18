@@ -71,12 +71,12 @@ the policy is enabled again.
 
 ## Canonical destinations and compatibility inventory
 
-Application Settings is the single Configure sidebar destination. Existing
+Application settings is the single Settings destination for application policy. Existing
 Notification rules deep links still open its Notifications category; automatic
 rules link separately to Email, Discord and signed outbound Webhooks connections.
 The manual Discord group is labelled Manual game notifications.
 
-Application Settings → Downloads owns admission/limit policy, Download delivery
+Application settings → Downloads owns admission/limit policy, Downloads
 owns people, attempts and reusable links, and Download cache owns archive policy,
 shared builds and maintenance. Their links and the administrator guide retain
 these distinct tasks, including queue timeout and cache-fallback semantics.
@@ -88,3 +88,26 @@ inventory found no current modal-opening GET caller; the legacy `?modal=1`
 response remains supported, and `preferences_modal.js` continues to submit both
 that form and the canonical full-page editor. Other feature, integration and
 conditional controls retain their existing runtime readers and write routes.
+
+## Editing and immediate operations
+
+Seven category baselines are independent. Switching categories retains drafts;
+Discard resets only the current category. Desktop tabs use manual activation,
+and the mobile selector, browser history and `?section=` agree. Inactive controls
+are disabled separately from dependency and operation locks. A pending catalogue
+upload therefore remains pending through category changes. Successful saves
+acknowledge the submitted snapshot, preserving edits made while awaiting it.
+
+Integration tests, webhook actions, catalogue uploads/removal and Discovery
+ordering run immediately. They never acknowledge unrelated settings drafts.
+Email and metadata tests use their existing saved-connection contracts; source
+URL tests and Discord template tests use their explicitly entered values.
+Metadata secret fields retain stored values when blank. SMTP keeps its existing
+masked-password contract. Integration pane state and failure feedback stay with
+the owning service; Discord's native form warns before leaving other drafts.
+
+Admin ownership comes from `utils/admin_navigation.py` and
+`utils/admin_page_context.py`. Nested records/editors select their parent on
+desktop and mobile and show a parent breadcrumb. Member routes receive no
+admin chrome. Settings transport keys, service endpoints, stored settings and
+custom-theme ownership remain unchanged.

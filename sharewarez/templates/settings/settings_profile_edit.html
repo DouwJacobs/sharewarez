@@ -20,7 +20,7 @@
 <!-- Main Content -->
 <div class="profile-edit-container glass-panel">
     <header class="app-page-header"><h1 id="profile-edit-title" class="section-title"><i class="fas fa-user-circle"></i> Edit Profile</h1></header>
-    
+
     <div class="row">
         <!-- Left Column - Avatar Preview -->
         <div class="col-md-5">
@@ -29,16 +29,16 @@
                     <h4><i class="fas fa-image"></i> Current Avatar</h4>
                     <img src="{{ url_for('static', filename=avatarpath) }}" alt="Current Avatar" class="avatar-preview">
                 </div>
-                
+
                 <div class="avatar-thumbnail">
                     <h4><i class="fas fa-crop"></i> Thumbnail Preview</h4>
                     {% set thumbnail_path = avatarpath | replace('.', '_thumbnail.') %}
-                    <img src="{{ url_for('static', filename=thumbnail_path) if thumbnail_path else url_for('static', filename='nothumbnail.jpg') }}" 
+                    <img src="{{ url_for('static', filename=thumbnail_path) if thumbnail_path else url_for('static', filename='nothumbnail.jpg') }}"
                          alt="Avatar Thumbnail" class="thumbnail-preview">
                 </div>
             </div>
         </div>
-        
+
         <!-- Right Column - Upload Form -->
         <div class="col-md-7">
             <div class="upload-section">

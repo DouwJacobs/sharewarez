@@ -961,3 +961,46 @@ are synchronized. The temporary viewport was reset. Other themes were not
 individually re-audited. Backend regressions cover admin/CSRF checks, bounds,
 replacement conflicts, upload-only fulfilment, replacement during lookup,
 stale admin candidates and migration upgrade/downgrade.
+
+### Full admin workspace revamp — 18 November 2026
+
+Admin pages now share registry-based ownership, a consistent H1/header, parent
+breadcrumbs, desktop grouped navigation and an explicit mobile destination/Go
+control. Child editors and records select their parent. `/admin` and `/admin/`
+retain administrator access checks and redirect to Overview. Member pages do
+not receive admin chrome.
+
+Settings uses one outer surface with seven independent editing categories,
+quiet groups, shared checkbox rows and one scoped save/discard footer. Service
+integrations own their drafts, pending actions and feedback. Appearance,
+messaging, users, libraries/collections, community workflows and operational
+monitors use flat groups or records and shared controls. Live Image queue is
+the Scan manager pane; its retained standalone template shares the partial.
+
+Playwright/Chrome verified 53 route/query/hash views at 1440×1000, 1024×768,
+390×844 and 320×844, using default, Ember and a high-luminance fixture palette:
+636 passing layout cells. A separate sequential eight-page theme confirmation
+added 96 passing cells after the final mobile refinements. Measurements cover
+visible ordinary controls, one main H1 and no document horizontal overflow;
+intentional evidence-table scrollers and composite search internals retain
+their own contracts. Representative screenshots were visually inspected.
+Library actions wrap on mobile, quota text stays with the email, detail headings
+use the shared scale, and queue URLs/IDs wrap within their records.
+
+Twelve settings behavior groups and fourteen admin journeys exercise actual
+scoped saves, stale tabs, upload boundaries, ordering/rollback, independent
+record workflows, appearance saves, user inheritance, reviewed/stubbed mail,
+and retryable failures. Supplemental recovery/live checks cover populated and
+filtered-empty queues, legacy links, missing records, account-load failure,
+invitation/whitelist lifecycle, job eligibility, and preservation of live-page
+drafts/details/selection/dialogs. Canonical and installed default assets are
+compared byte for byte; custom themes are not edited.
+
+The full quality gate passed 2,378 Python tests and 32 JavaScript checks. The
+final template accessibility audit passed 108 templates. Exact invocations,
+route-level evidence, artifact locations and explicit verification limits are
+recorded in `ADMIN_SETTINGS_IMPLEMENTATION.md` and `ADMIN_ROUTE_COVERAGE.md`.
+Native browser control failed to initialize, so verification used Playwright.
+Reduced motion and a 200% equivalent CSS viewport were checked; native chrome
+zoom and screen-reader review remain manual checks. No real email, provider
+credential testing, worker execution or source-file deletion was performed.

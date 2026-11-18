@@ -31,15 +31,16 @@ function refreshQueue(){loadImageQueue()}
 function setImagePending(value){document.querySelectorAll('.image-queue-workspace [data-image-action]').forEach(button=>{button.disabled=value})}
 async function imageMutation(path,payload={},method='POST'){
  if(imageOperationPending)return;
+ const previousFocus=document.activeElement,rowId=previousFocus.closest('[data-image-id]')?.dataset.imageId;
  imageOperationPending=true;setImagePending(true);showMessage('Updating image queue…');
  try{const response=await fetch(path,{method,headers:CSRFUtils.getHeaders({'Content-Type':'application/json'}),body:JSON.stringify(payload)});const data=await response.json();if(!response.ok||!data.success)throw Error(data.message||'Image operation failed.');showMessage(data.message||'Image queue updated.');await loadImageQueue();}
  catch(error){showMessage(error.message,'danger')}
- finally{imageOperationPending=false;setImagePending(false)}
+ finally{imageOperationPending=false;setImagePending(false);if(!previousFocus.isConnected&&document.activeElement===document.body){const next=rowId?document.querySelector(`[data-image-id="${CSS.escape(rowId)}"] button`):null;const target=next||document.getElementById('imageQueueSummary');if(!next)target.tabIndex=-1;target.focus({preventScroll:true})}}
 }
 function downloadBatch(size){return imageMutation('/admin/api/download_images',{batch_size:size})}
 function downloadSingle(id){return imageMutation('/admin/api/download_images',{image_ids:[id]})}
-function deleteSingle(id){if(confirm('Remove this image record and its saved image file?'))return imageMutation(`/admin/api/delete_image/${id}`,{},'DELETE')}
-function clearQueue(type='pending'){if(confirm(`Remove all ${type} image queue records and any associated saved files?`))return imageMutation('/admin/api/clear_image_queue',{type})}
+function deleteSingle(id){if(confirm('Remove this image record? Its saved image is also removed when marked downloaded.'))return imageMutation(`/admin/api/delete_image/${id}`,{},'DELETE')}
+function clearQueue(type='pending'){if(confirm(`Remove all ${type} image queue records? Source game files are unchanged.`))return imageMutation('/admin/api/clear_image_queue',{type})}
 function fixHistoricStatus(){return imageMutation('/admin/api/fix_image_status')}
 document.addEventListener('DOMContentLoaded',()=>{
  const params=new URL(location.href).searchParams;for(const id of ['status','type']){const select=document.getElementById(id+'-filter'),value=params.get(id);if([...select.options].some(option=>option.value===value))select.value=value}

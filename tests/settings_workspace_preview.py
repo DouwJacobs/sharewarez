@@ -16,16 +16,29 @@ os.environ.update(DATABASE_URL=url, PYTEST_CURRENT_TEST='settings-workspace-prev
                   SHAREWAREZ_INITIALIZATION_COMPLETE='true', BACKUP_BEFORE_UPGRADE='false')
 
 from flask import jsonify, redirect, request, session
-from sharewarez import create_app, db
+from sharewarez import create_app, db, mail
 from sharewarez.models import (BackgroundJob, Collection, CollectionGame, DiscoverySection,
+                              DownloadArchive, DownloadRequest, DownloadTransfer,
                               Game, GameIssue, GameIssueComment, GameRequest, GameRequestUser,
-                              GlobalSettings, Library, Newsletter, User, UserPreference)
+                              GameUpdate, GlobalSettings, Image, Library, Newsletter,
+                              UnmatchedFolder, User, UserPreference)
 from sharewarez.platform import LibraryPlatform
 
 app = create_app()
 app.config.update(TESTING=True, SECRET_KEY='settings-workspace-disposable-only',
                   TEMPLATES_AUTO_RELOAD=True, MAIL_SUPPRESS_SEND=True)
 app.jinja_env.auto_reload = True
+mail_sends = []
+
+
+def fixture_mail_send(message):
+    """Explicitly stub delivery, including Mail state initialized before TESTING."""
+    if app.config.get('PREVIEW_MAIL_FAILURE'):
+        raise RuntimeError('Controlled preview mail failure')
+    mail_sends.append(len(message.recipients))
+
+
+mail.send = fixture_mail_send
 with app.app_context():
     db.create_all()
     if not db.session.query(User).first():
@@ -82,6 +95,34 @@ with app.app_context():
             db.session.add(DiscoverySection(name=identifier.replace('_', ' ').title(), identifier=identifier, display_order=index))
     if db.session.query(Library).count() < 2:
         db.session.add(Library(name='Second preview library', platform=LibraryPlatform.PCWIN))
+    game = db.session.query(Game).first()
+    archive = db.session.query(DownloadArchive).filter_by(cache_key='a' * 64).first()
+    if archive is None:
+        archive = DownloadArchive(id='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', cache_key='a' * 64,
+                                  source_path='/preview-only/archive', display_name='Preview failed archive',
+                                  state='failed', source_bytes=1024, failure_message='Controlled missing source')
+        db.session.add(archive)
+        db.session.flush()
+    if not db.session.query(DownloadRequest).first():
+        download = DownloadRequest(user_id=member.id, game_uuid=game.uuid, archive_id=archive.id,
+                                   status='failed', delivery_kind='cached_archive', download_size=1024)
+        db.session.add(download)
+        db.session.flush()
+        db.session.add(DownloadTransfer(user_id=member.id, game_uuid=game.uuid,
+                                        download_request_id=download.id, filename='Preview response.zip',
+                                        status='completed', bytes_sent=1024, reserved_bytes=1024,
+                                        expected_response_bytes=1024, end_reason='response_complete'))
+    if not db.session.query(GameUpdate).first():
+        db.session.add(GameUpdate(game_uuid=game.uuid, title='Preview update', version='1.1',
+                                  file_path='/preview-only/update.zip'))
+    if not db.session.query(UnmatchedFolder).first():
+        db.session.add(UnmatchedFolder(id='settings-preview-candidate', library_uuid=library.uuid,
+                                       candidate_game_uuid=game.uuid, folder_path='/preview-only/local-candidate',
+                                       content_type='Games', status='Pending'))
+    if not db.session.query(Image).filter_by(provider_image_id='admin-ui-preview').first():
+        db.session.add(Image(game_uuid=game.uuid, image_type='cover', url='preview-only/cover.jpg',
+                             provider_image_id='admin-ui-preview',
+                             download_url='https://example.invalid/preview-cover.jpg'))
     db.session.commit()
 
 
@@ -107,7 +148,15 @@ def preview_manifest():
                    issue=db.session.query(GameIssue).first().id,
                    request=db.session.query(GameRequest).first().id,
                    collection=db.session.query(Collection).first().id,
-                   newsletter=db.session.query(Newsletter).first().id)
+                   newsletter=db.session.query(Newsletter).first().id,
+                   update=db.session.query(GameUpdate).first().id,
+                   candidate=db.session.query(UnmatchedFolder).first().id)
+
+
+@app.get('/_preview/mail')
+def preview_mail_state():
+    app.config['PREVIEW_MAIL_FAILURE'] = request.args.get('fail') == '1'
+    return jsonify(count=len(mail_sends), recipient_counts=mail_sends)
 
 
 if __name__ == '__main__':

@@ -116,17 +116,17 @@ document.addEventListener('DOMContentLoaded', function() {
                     $.notify(error.message, 'error');
                     tbody.querySelector(`[data-library-uuid="${CSS.escape(libraryUuid)}"] .library-actions-toggle`)?.focus();
                 }
-                
+
                 const progressText = document.getElementById('progressText');
                 const progressBar = document.getElementById('progressBar');
                 const progressFill = document.getElementById('progressFill');
                 const progressCounter = document.getElementById('progressCounter');
-                
+
                 progressText.textContent = 'Starting deletion...';
                 progressBar.style.display = 'block';
                 progressFill.style.width = '0%';
                 progressCounter.textContent = '0/0';
-                
+
                 // Start the deletion with AJAX instead of form submit
                 fetch(deleteForm.action, {
                     method: 'POST',
@@ -163,18 +163,18 @@ document.addEventListener('DOMContentLoaded', function() {
 
             var deleteWarningModal = new bootstrap.Modal(document.getElementById('deleteWarningModal'));
             deleteWarningModal.show();
-            
+
             confirmDeleteButton.onclick = function() {
                 // Hide the modal
                 deleteWarningModal.hide();
                 // Show the spinner
                 spinner.style.display = 'flex';
-                
+
                 // Submit the form
                 deleteForm.onsubmit = function() {
                     return true;
                 };
-                
+
                 setTimeout(() => {
                     deleteForm.submit();
                 }, 100);
@@ -190,20 +190,20 @@ document.addEventListener('DOMContentLoaded', function() {
         const progressFill = document.getElementById('progressFill');
         const progressCounter = document.getElementById('progressCounter');
         const spinner = document.getElementById('deleteSpinner');
-        
+
         const eventSource = new EventSource(baseProgressUrl + jobId);
-        
+
         eventSource.onmessage = function(event) {
             try {
                 const data = JSON.parse(event.data);
                 console.log('Progress update:', data);
-                
+
                 // Handle initial connection confirmation
                 if (data.status === 'connected') {
                     console.log('Progress tracking connected successfully');
                     return;
                 }
-                
+
                 // Update progress text
                 if (data.current_game) {
                     progressText.textContent = (data.message || 'Processing...') + '\n' + data.current_game;
@@ -216,13 +216,13 @@ document.addEventListener('DOMContentLoaded', function() {
                     const percentage = Math.round((data.current / data.total) * 100);
                     progressFill.style.width = percentage + '%';
                     progressCounter.textContent = `${data.current}/${data.total}`;
-                    
+
                     // Show progress bar once we have data
                     if (progressBar.style.display === 'none') {
                         progressBar.style.display = 'block';
                     }
                 }
-                
+
                 // Handle completion
                 if (data.status === 'completed') {
                     eventSource.close();
@@ -238,7 +238,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         window.location.reload();
                     }, 2000);
                 }
-                
+
                 // Handle errors
                 if (data.status === 'error') {
                     deletionPending = false;
@@ -247,18 +247,18 @@ document.addEventListener('DOMContentLoaded', function() {
                     spinner.style.display = 'none';
                     $.notify('Error: ' + data.message, 'error');
                 }
-                
+
             } catch (error) {
                 console.error('Error parsing progress data:', error, 'Raw event:', event.data);
             }
         };
-        
+
         eventSource.onerror = function(error) {
             console.error('SSE Error:', error);
             console.log('EventSource readyState:', eventSource.readyState);
             console.log('Falling back to polling mechanism...');
             eventSource.close();
-            
+
             // Fall back to polling
             startPollingFallback(jobId);
         };
@@ -272,20 +272,20 @@ document.addEventListener('DOMContentLoaded', function() {
         const progressFill = document.getElementById('progressFill');
         const progressCounter = document.getElementById('progressCounter');
         const spinner = document.getElementById('deleteSpinner');
-        
+
         progressText.textContent = 'Using fallback progress tracking...';
-        
+
         function pollProgress() {
             fetch(baseCheckProgressUrl + jobId)
                 .then(response => response.json())
                 .then(data => {
                     console.log('Fallback progress update:', data);
-                    
+
                     if (data.status === 'not_found') {
                         console.log('Job completed or not found, stopping polling');
                         return;
                     }
-                    
+
                     // Update progress text
                     if (data.current_game) {
                         progressText.textContent = (data.message || 'Processing...') + '\n' + data.current_game;
@@ -298,13 +298,13 @@ document.addEventListener('DOMContentLoaded', function() {
                         const percentage = Math.round((data.current / data.total) * 100);
                         progressFill.style.width = percentage + '%';
                         progressCounter.textContent = `${data.current}/${data.total}`;
-                        
+
                         // Show progress bar once we have data
                         if (progressBar.style.display === 'none') {
                             progressBar.style.display = 'block';
                         }
                     }
-                    
+
                     // Handle completion
                     if (data.status === 'completed') {
                         progressFill.style.width = '100%';
@@ -320,7 +320,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         }, 2000);
                         return;
                     }
-                    
+
                     // Handle errors
                     if (data.status === 'error') {
                         deletionPending = false;
@@ -329,7 +329,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         $.notify('Error: ' + data.message, 'error');
                         return;
                     }
-                    
+
                     // Continue polling
                     setTimeout(pollProgress, 1000);
                 })
@@ -339,7 +339,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     $.notify('Progress tracking failed', 'error');
                 });
         }
-        
+
         // Start polling
         setTimeout(pollProgress, 500);
     }

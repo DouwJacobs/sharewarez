@@ -35,7 +35,7 @@
 }
 
 .admin-page-eyebrow i { margin-right: var(--spacing-xs); }
-.admin-page-description { max-width: 720px; margin: 0; color: var(--text-light); }
+.admin-page-description { max-width: 720px; margin: 0; color: var(--theme-text-secondary, var(--text-light)); }
 .admin-page-actions { display: flex; flex: 0 0 auto; flex-wrap: wrap; justify-content: flex-end; gap: var(--spacing-sm); }
 .admin-page-actions .btn { margin: 0; }
 

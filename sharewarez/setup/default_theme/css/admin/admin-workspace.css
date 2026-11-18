@@ -80,6 +80,7 @@
  .admin-ui .image-queue-workspace td[data-label]::before { content:attr(data-label); color:var(--theme-text-secondary); }
 }
 .admin-ui .app-page > .app-page-header { padding:0; border:0; border-radius:0; background:transparent; box-shadow:none; margin-bottom:24px; }
+.admin-ui .app-page > .admin-page-header .admin-page-description { color:var(--theme-text-secondary, var(--text-light)); }
 .admin-ui .users-management-page .user-quota-summary { display:block; margin-top:4px; color:var(--theme-text-secondary); font-size:.875rem; white-space:normal; }
 @media(max-width:760px){
  .admin-ui .admin-manage-libraries-page .libraries-table-wrapper tbody tr { grid-template-columns:minmax(0,1fr); border:0; border-radius:0; border-bottom:1px solid var(--theme-border-color); background:transparent; padding:16px 0; }

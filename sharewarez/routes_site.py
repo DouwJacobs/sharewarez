@@ -191,16 +191,16 @@ def logout():
 @site_bp.route('/index', methods=['GET', 'POST'])
 def index():
     from sharewarez.utils.setup import is_setup_required, is_setup_in_progress, get_setup_redirect_url
-    
+
     # Check if setup is required or in progress
     if is_setup_required() or is_setup_in_progress():
         setup_url = get_setup_redirect_url()
         return redirect(setup_url)
-        
+
     # If not authenticated, redirect to login
     if not current_user.is_authenticated:
         return redirect(url_for('login.login'))
-        
+
     # If authenticated, redirect to discover page
     return redirect(url_for('discover.discover'))
 

@@ -15,7 +15,7 @@
     <form id="preferencesForm" method="POST" action="{{ url_for('settings.settings_panel') }}" class="settings-form app-surface">
             {{ form.hidden_tag() }}        <section class="settings-section" aria-labelledby="library-defaults-title">
             <div class="settings-section-heading">
-                
+
                 <div><h2 id="library-defaults-title">Browsing</h2><p>Set the initial density and ordering used whenever you open the library.</p></div>
             </div>
             <div class="settings-fields-grid">
@@ -25,7 +25,7 @@
             <div class="settings-field">
                 {{ form_field(form.default_sort, 'form-select') }}
             </div>
-            
+
             <div class="settings-field">
                 {{ form_field(form.default_sort_order, 'form-select') }}
             </div>
@@ -35,7 +35,7 @@
             </div>
         </section>        <section class="settings-section" aria-labelledby="appearance-title">
             <div class="settings-section-heading">
-                
+
                 <div><h2 id="appearance-title">Appearance</h2><p>Use the site default or choose a personal color theme.</p></div>
             </div>
             <div class="settings-field settings-theme-field">
@@ -44,7 +44,7 @@
 
         </section>        <section class="settings-section" aria-labelledby="notification-settings-title">
             <div class="settings-section-heading">
-                
+
                 <div><h2 id="notification-settings-title">Notifications</h2><p>Choose which changes appear in your inbox and may reach subscribed browsers.</p></div>
             </div>
             <input type="hidden" name="notification_matrix" value="1">
