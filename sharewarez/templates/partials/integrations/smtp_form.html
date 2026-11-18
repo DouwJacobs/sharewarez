@@ -3,22 +3,22 @@
         <input type="checkbox" id="smtp_enabled" {% if settings and settings.smtp_enabled %}checked{% endif %}>
     </div><h3>Connection</h3><div class="settings-field-grid"><div class="form-group">
         <label for="smtp_server">SMTP Server *</label>
-        <input type="text" id="smtp_server" value="{{ settings.smtp_server if settings else '' }}" class="input-glass" required>
+        <input type="text" id="smtp_server" value="{{ (settings.smtp_server or '') if settings else '' }}" class="input-glass" required>
         <div class="invalid-feedback">SMTP server is required when SMTP is enabled</div></div><div class="form-group">
         <label for="smtp_port">Port</label>
-        <input type="number" id="smtp_port" value="{{ settings.smtp_port if settings else 587 }}" class="input-glass">
+        <input type="number" id="smtp_port" value="{{ settings.smtp_port if settings and settings.smtp_port else 587 }}" class="input-glass">
     </div></div><div class="form-group">
         <label for="smtp_use_tls">Use TLS</label>
         <input type="checkbox" id="smtp_use_tls" {% if not settings or settings.smtp_use_tls %}checked{% endif %}>
     </div><h3>Authentication</h3><div class="settings-field-grid"><div class="form-group">
         <label for="smtp_username">Username</label>
-        <input type="text" id="smtp_username" value="{{ settings.smtp_username if settings else '' }}" class="input-glass">
+        <input type="text" id="smtp_username" value="{{ (settings.smtp_username or '') if settings else '' }}" class="input-glass">
     </div><div class="form-group">
         <label for="smtp_password">Password</label>
-        <input type="password" id="smtp_password" value="{{ settings.smtp_password if settings else '' }}" class="input-glass" autocomplete="off">
+        <input type="password" id="smtp_password" value="{{ (settings.smtp_password or '') if settings else '' }}" class="input-glass" autocomplete="off">
     </div></div><h3>Sender</h3><div class="form-group">
         <label for="smtp_default_sender">Default Sender Email</label>
-        <input type="email" id="smtp_default_sender" value="{{ settings.smtp_default_sender if settings else '' }}" class="input-glass" autocomplete="email">
+        <input type="email" id="smtp_default_sender" value="{{ (settings.smtp_default_sender or '') if settings else '' }}" class="input-glass" autocomplete="email">
     </div><p data-email-dirty-help>Tests use the saved connection. Save changes before testing the new configuration.</p>
 <div class="settings-action-footer"><button type="button" id="saveSmtpButton" class="btn btn-primary" onclick="saveSmtpSettings()">Save email settings</button><button type="button" id="testSmtpButton" class="btn btn-secondary" onclick="testSmtpSettings()">Test saved connection</button></div><p id="testResults" role="status" aria-live="polite"></p>
 {% if settings and settings.smtp_last_tested %}<p>Last tested: {{ settings.smtp_last_tested.strftime('%Y-%m-%d %H:%M:%S') }}</p>{% endif %}

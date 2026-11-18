@@ -21,13 +21,13 @@ def test_mobile_navigation_is_accessible_and_theme_aware():
 
 
 def test_mobile_navigation_order_has_admin_controls():
-    template = Path('sharewarez/templates/admin/new_server_settings.html').read_text()
+    template = Path('sharewarez/templates/partials/settings/interface.html').read_text()
     javascript = Path('sharewarez/setup/default_theme/js/admin_manage_server_settings.js').read_text()
 
     assert template.count('class="form-select mobile-nav-slot"') == 1
     assert '{% for slot in range(1, 5) %}' in template
-    assert "result.mobileNavOrder = selected.concat" in javascript
-    assert "new Set(selected).size !== selected.length" in javascript
+    assert "result[key]=selected.concat" in javascript
+    assert "selected.includes(option.value)" in javascript
 
 
 def test_mobile_pages_use_one_shared_outer_gutter():
@@ -106,8 +106,10 @@ def test_shared_page_header_only_uses_flex_for_standard_actions():
     dashboard = Path('sharewarez/templates/admin/admin_dashboard.html').read_text()
 
     assert '.app-page-header:has(> .app-page-actions)' in css
-    header = dashboard.split('<header class="app-page-header admin-overview-header">', 1)[1]
-    assert header.lstrip().startswith('<div>')
+    assert "class_name='admin-overview-header'" in dashboard
+    components = Path('sharewarez/templates/partials/ui_components.html').read_text()
+    header = components.split('{% macro admin_page_header', 1)[1]
+    assert '<div>' in header
 
 
 def test_library_keeps_shared_desktop_page_centering():
@@ -135,10 +137,11 @@ def test_ui_consistency_feature_uses_shared_theme_and_navigation_patterns():
     assert "include 'games/library_cards.html'" in favorites
     assert '.discovery-favorites-container.is-empty .favorites-empty-state' in favorites_css
 
-    assert settings.count('app-surface settings-section') >= 3
+    assert settings.count('class="settings-section"') == 3
+    assert 'class="settings-form app-surface"' in settings
     assert 'settings-panel-page' in settings
     assert 'import form_field' in settings
-    assert "page_header('Account Settings'" in settings
+    assert "page_header('Account settings'" in settings
     assert 'form_field(form.library_view' in settings
     assert 'GameStack' not in settings
     assert '@media (max-width: 768px)' in settings_css

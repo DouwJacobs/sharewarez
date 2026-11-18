@@ -7,3 +7,4 @@
 .server-settings-page .notification-policy-table input { width:18px; height:18px; }
 .server-settings-page #torrentCatalogueFile { height:auto; min-width:0; }
 .server-settings-page .catalogue-upload-summary { overflow-wrap:anywhere; }
+.server-settings-page .notification-policy-matrix { contain:inline-size paint; }

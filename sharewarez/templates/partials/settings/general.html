@@ -1,14 +1,19 @@
 {{ section_heading("settings-general-title", "General", "Manage features and defaults for everyone using this site.") }}
 <section class="settings-group"><h3>Site address</h3>
-<div class="settings-field-block"><label for="siteUrl">Public site URL</label><p id="siteUrl-help">Used when the application creates links in emails and integrations.</p><input type="url" class="form-control" id="siteUrl" aria-describedby="siteUrl-help" required maxlength="500" placeholder="https://games.example.com"></div>
+<div class="settings-field-block"><label for="siteUrl">Public site URL</label><input type="url" class="form-control" id="siteUrl" aria-describedby="siteUrl-help" required maxlength="500" placeholder="https://games.example.com"><p id="siteUrl-help">Used when the application creates links in emails and integrations.</p></div>
 </section>
 <section class="settings-group"><h3>Member features</h3>
-<label class="settings-toggle"><input type="checkbox" id="allowUsersToInviteOthers"><span><strong>User invitations</strong><small>Allow regular users to invite other people.</small></span></label><a href="{{ url_for('admin2.manage_invites') }}">Manage invitations</a><label class="settings-toggle"><input type="checkbox" id="showPlayStatus"><span><strong>Play-status tracking</strong><small>Let users mark games as unplayed, beaten, or completed.</small></span></label>
+{{ checkbox_row("allowUsersToInviteOthers", "User invitations", "allowUsersToInviteOthers-help", "Allow regular users to invite other people.") }}
+<a href="{{ url_for('admin2.manage_invites') }}">Manage invitations</a>{{ checkbox_row("showPlayStatus", "Play-status tracking", "showPlayStatus-help", "Let users mark games as unplayed, beaten, or completed.") }}
+
 </section>
 <section class="settings-group"><h3>Administrator tools</h3>
-<label class="settings-toggle"><input type="checkbox" id="enableNewsletterFeature"><span><strong>Newsletter</strong><small>Enable administrator newsletter tools.</small></span></label><label class="settings-toggle"><input type="checkbox" id="enableServerStatusFeature"><span><strong>Server information</strong><small>Expose the administrator server-status screen.</small></span></label>
+{{ checkbox_row("enableNewsletterFeature", "Newsletter", "enableNewsletterFeature-help", "Enable administrator newsletter tools.") }}
+{{ checkbox_row("enableServerStatusFeature", "Server information", "enableServerStatusFeature-help", "Expose the administrator server-status screen.") }}
+
 </section>
 <section class="settings-group"><h3>File deletion</h3>
-<label class="settings-toggle"><input type="checkbox" id="enableDeleteGameOnDisk"><span><strong>Allow game files to be deleted</strong><small>Allows administrators to delete game files from storage. This setting does not delete files by itself.</small></span></label>
+{{ checkbox_row("enableDeleteGameOnDisk", "Allow game files to be deleted", "enableDeleteGameOnDisk-help", "Allows administrators to delete game files from storage. This setting does not delete files by itself.") }}
+
 </section>
 
