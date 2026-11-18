@@ -1,114 +1,62 @@
-document.addEventListener('DOMContentLoaded', function() {
-    const editModal = new bootstrap.Modal(document.getElementById('editUserModal'));
-    const deleteModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
-    let userToDelete = null;
-
-    // Edit user button click handler
-    document.querySelectorAll('.edit-user').forEach(button => {
-        button.addEventListener('click', function() {
-            const userId = this.dataset.userId;
-            fetchUserDetails(userId);
-        });
-    });
-
-    // Delete user button click handler
-    document.querySelectorAll('.delete-user').forEach(button => {
-        button.addEventListener('click', function() {
-            userToDelete = this.dataset.userId;
-            deleteModal.show();
-        });
-    });
-
-    // Confirm delete button handler
-    document.getElementById('confirmDelete').addEventListener('click', function() {
-        if (userToDelete) {
-            deleteUser(userToDelete);
+document.addEventListener('DOMContentLoaded', () => {
+    const editElement = document.getElementById('editUserModal'), deleteElement = document.getElementById('deleteConfirmModal');
+    if (!editElement || !deleteElement) return;
+    const editModal = bootstrap.Modal.getOrCreateInstance(editElement), deleteModal = bootstrap.Modal.getOrCreateInstance(deleteElement);
+    const form = document.getElementById('editUserForm'), save = document.getElementById('saveUserChanges'), remove = document.getElementById('confirmDelete');
+    const field = id => document.getElementById(id);
+    const message = document.createElement('p'); message.setAttribute('role', 'status'); form.append(message);
+    const deleteMessage = document.createElement('p'); deleteMessage.setAttribute('role', 'alert'); deleteElement.querySelector('.modal-body').append(deleteMessage);
+    let target = null, trigger = null, pending = false, loading = false, loadedTarget = null;
+    const restoreFocus = () => {
+        const surviving = trigger?.isConnected ? trigger : document.querySelector(`.edit-user[data-user-id="${target}"]`);
+        if (surviving) surviving.focus(); else { const heading = document.querySelector('main h1'); heading.tabIndex = -1; heading.focus(); }
+    };
+    editElement.addEventListener('hidden.bs.modal', restoreFocus); deleteElement.addEventListener('hidden.bs.modal', restoreFocus);
+    document.addEventListener('click', async event => {
+        const button = event.target.closest('.edit-user,.delete-user');
+        if (!button || loading || pending) return;
+        target = button.dataset.userId; trigger = button;
+        if (button.classList.contains('delete-user')) {
+            deleteMessage.textContent = '';
+            deleteElement.querySelector('.modal-body').firstChild.textContent = `Permanently delete ${button.closest('tr').children[1].textContent.trim()} and their account data? `;
+            deleteModal.show(); return;
         }
+        loading = true; button.disabled = true; loadedTarget = null; save.disabled = true;
+        form.reset(); field('editUserId').value = '';
+        try {
+            const response = await fetch(`/admin/api/user/${target}`), data = await response.json();
+            if (!response.ok || data.error) throw Error(data.error || data.message || 'Could not load this account.');
+            field('editUserId').value = target; field('editEmail').value = data.email;
+            field('editRole').value = data.role; field('editState').checked = data.state;
+            field('editEmailVerified').checked = data.is_email_verified;
+            field('editAutoFulfillTorrentRequests').checked = data.can_auto_fulfill_torrent_requests === true;
+            field('editAbout').value = data.about || '';
+            field('editMonthlyDownloadQuotaGb').value = data.monthly_download_quota_gb ?? '';
+            field('editPassword').value = ''; message.textContent = ''; loadedTarget = target; save.disabled = false; editModal.show();
+        } catch (error) { message.textContent = error.message; editModal.show(); }
+        finally { loading = false; button.disabled = false; }
     });
-
-    // Save changes button handler
-    document.getElementById('saveUserChanges').addEventListener('click', function() {
-        const userId = document.getElementById('editUserId').value;
-        const userData = {
-            email: document.getElementById('editEmail').value,
-            role: document.getElementById('editRole').value,
-            state: document.getElementById('editState').checked,
-            is_email_verified: document.getElementById('editEmailVerified').checked,
-            can_auto_fulfill_torrent_requests: document.getElementById('editAutoFulfillTorrentRequests').checked,
-            password: document.getElementById('editPassword').value,
-            about: document.getElementById('editAbout').value,
-            monthly_download_quota_gb: (function() {
-                const value = document.getElementById('editMonthlyDownloadQuotaGb').value;
-                return value === '' ? null : parseFloat(value);
-            })()
-        };
-        updateUser(userId, userData);
-    });
-
-    // Fetch user details function
-    function fetchUserDetails(userId) {
-        fetch(`/admin/api/user/${userId}`)
-            .then(response => response.json())
-            .then(data => {
-                document.getElementById('editUserId').value = userId;
-                document.getElementById('editEmail').value = data.email;
-                document.getElementById('editRole').value = data.role;
-                document.getElementById('editState').checked = data.state;
-                document.getElementById('editEmailVerified').checked = data.is_email_verified;
-                document.getElementById('editAutoFulfillTorrentRequests').checked = data.can_auto_fulfill_torrent_requests === true;
-                document.getElementById('editAbout').value = data.about || '';
-                document.getElementById('editMonthlyDownloadQuotaGb').value = data.monthly_download_quota_gb ?? '';
-                document.getElementById('editPassword').value = '';
-                editModal.show();
-            })
-            .catch(error => {
-                console.error('Error:', error);
-                alert('Error fetching user details');
-            });
+    async function refreshRows() {
+        const response = await fetch(location.href), html = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const replacement = html.querySelector('.users-management-panel tbody');
+        if (replacement) document.querySelector('.users-management-panel tbody').replaceWith(replacement);
+        else if (response.redirected) location.assign(response.url);
     }
-
-    // Update user function
-    function updateUser(userId, userData) {
-        fetch(`/admin/api/user/${userId}`, {
-            method: 'PUT',
-            headers: CSRFUtils.getHeaders({
-                'Content-Type': 'application/json'
-            }),
-            body: JSON.stringify(userData)
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                editModal.hide();
-                window.location.reload();
-            } else {
-                alert(data.message || 'Error updating user');
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('Error updating user');
-        });
+    async function mutate(deleting) {
+        if (pending || (!deleting && loadedTarget !== target)) return;
+        if (!deleting && !form.reportValidity()) return;
+        const quota = field('editMonthlyDownloadQuotaGb').value;
+        const data = {email:field('editEmail').value,role:field('editRole').value,state:field('editState').checked,is_email_verified:field('editEmailVerified').checked,can_auto_fulfill_torrent_requests:field('editAutoFulfillTorrentRequests').checked,password:field('editPassword').value,about:field('editAbout').value,monthly_download_quota_gb:quota === '' ? null : Number(quota)};
+        pending = true; save.disabled = remove.disabled = true;
+        form.querySelectorAll('input,select,textarea').forEach(input => { input.disabled = true; });
+        (deleting ? deleteMessage : message).textContent = deleting ? 'Deleting account…' : 'Saving account…';
+        try {
+            const response = await fetch(`/admin/api/user/${target}`, {method:deleting?'DELETE':'PUT',headers:CSRFUtils.getHeaders({'Content-Type':'application/json'}),...(!deleting?{body:JSON.stringify(data)}:{})});
+            const result = await response.json();
+            if (!response.ok || !result.success) throw Error(result.message || result.error || 'Could not update the account. Try again.');
+            await refreshRows(); (deleting ? deleteModal : editModal).hide();
+        } catch (error) { const result = deleting ? deleteMessage : message; result.setAttribute('role','alert'); result.textContent = error.message; }
+        finally { pending = false; save.disabled = remove.disabled = false; form.querySelectorAll('input,select,textarea').forEach(input => { input.disabled = false; }); }
     }
-
-    // Delete user function
-    function deleteUser(userId) {
-        fetch(`/admin/api/user/${userId}`, {
-            method: 'DELETE',
-            headers: CSRFUtils.getHeaders()
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                deleteModal.hide();
-                window.location.reload();
-            } else {
-                alert(data.message || 'Error deleting user');
-            }
-        })
-        .catch(error => {
-            console.error('Error:', error);
-            alert('Error deleting user');
-        });
-    }
+    save.addEventListener('click', () => mutate(false)); remove.addEventListener('click', () => mutate(true));
 });

@@ -1,25 +1,19 @@
 {% extends "base.html" %}
+{% from "partials/ui_components.html" import admin_page_header %}
 {% from "partials/ui_components.html" import pagination as render_pagination %}
 {% block content %}
 
 <link rel="stylesheet" href="{{ 'css/admin/admin_manage_users.css'|theme_asset }}">
-<main class="app-page users-management-page">
-    <header class="app-page-header users-management-header">
-        <div>
-            <p class="users-management-eyebrow">Administration</p>
-            <h1>User Management</h1>
-            <p>Manage user access, roles, and account status.</p>
-        </div>
-        <a class="btn btn-primary" href="{{ url_for('admin2.manage_invites') }}"><i class="fas fa-user-plus" aria-hidden="true"></i> Invite user</a>
-    </header>
+<main class="app-page users-management-page" aria-labelledby="admin-users-title">
+    {% call admin_page_header('Users', 'Manage account access, roles, and individual allowances.', 'Community', title_id='admin-users-title', class_name='users-management-header') %}<a class="btn btn-primary" href="{{ url_for('admin2.manage_invites') }}">Invite user</a>{% endcall %}
 <section class="app-surface users-management-panel">
     <form class="users-management-filters" method="get" role="search">
         <div class="users-filter-search">
-            <label class="visually-hidden" for="userSearch">Search users</label>
+            <label class="form-label" for="userSearch">Search users</label>
             <input class="form-control" id="userSearch" name="q" type="search" value="{{ search }}" placeholder="Search name, email, or description">
         </div>
         <div>
-            <label class="visually-hidden" for="userRole">Role</label>
+            <label class="form-label" for="userRole">Role</label>
             <select class="form-select" id="userRole" name="role">
                 <option value="">All roles</option>
                 <option value="admin"{% if role_filter == 'admin' %} selected{% endif %}>Admin</option>
@@ -27,15 +21,15 @@
             </select>
         </div>
         <div>
-            <label class="visually-hidden" for="userState">Status</label>
+            <label class="form-label" for="userState">Status</label>
             <select class="form-select" id="userState" name="state">
                 <option value="">All statuses</option>
                 <option value="active"{% if state_filter == 'active' %} selected{% endif %}>Active</option>
                 <option value="disabled"{% if state_filter == 'disabled' %} selected{% endif %}>Disabled</option>
             </select>
         </div>
-        <button class="btn btn-primary" type="submit">Apply</button>
-        {% if search or role_filter or state_filter %}<a class="btn btn-secondary" href="{{ url_for('admin2.manage_users') }}">Clear</a>{% endif %}
+        <button class="btn btn-primary" type="submit">Apply filters</button>
+        {% if search or role_filter or state_filter %}<a class="btn btn-secondary" href="{{ url_for('admin2.manage_users') }}">Clear filters</a>{% endif %}
     </form>
     <p class="users-results-summary">{{ pagination.total }} user{% if pagination.total != 1 %}s{% endif %} found</p>
     <div class="table-responsive">
@@ -55,25 +49,25 @@
             <tbody>
                 {% for user in users %}
                 <tr>
-                    <td>
-                        <img src="{{ url_for('static', filename=user.avatarpath) }}" 
+                    <td data-label="Avatar">
+                        <img src="{{ url_for('static', filename=user.avatarpath) }}"
                                 alt="User Avatar" class="user-avatar-small">
                     </td>
-                    <td>{{ user.name }}</td>
-                    <td>{{ user.email }}</td>
-                    <td>{{ user.about or 'No description' }}</td>
-                    <td>{{ user.role }}</td>
-                    <td>
+                    <td data-label="Name">{{ user.name }}</td>
+                    <td data-label="Email"><div>{{ user.email }}<small class="user-quota-summary">Monthly allowance: {% if user.monthly_download_quota_bytes is none %}Inherited{% elif user.monthly_download_quota_bytes == 0 %}Unlimited{% else %}{{ user.monthly_download_quota_bytes|filesizeformat }}{% endif %}</small></div></td>
+                    <td data-label="Profile">{{ user.about or 'No description' }}</td>
+                    <td data-label="Role">{{ user.role }}</td>
+                    <td data-label="State">
                         <span class="badge {% if user.state %}bg-success{% else %}bg-danger{% endif %}">
                             {{ 'Active' if user.state else 'Disabled' }}
                         </span>
                     </td>
-                    <td>
+                    <td data-label="Verification">
                         <span class="badge {% if user.is_email_verified %}bg-success{% else %}bg-warning{% endif %}">
                             {{ 'Verified' if user.is_email_verified else 'Unverified' }}
                         </span>
                     </td>
-                    <td>
+                    <td data-label="Actions">
                         {% if user.id != 1 %}
                             <button class="btn btn-sm btn-secondary edit-user" data-user-id="{{ user.id }}">
                                 <i class="fas fa-edit"></i> Edit
@@ -150,7 +144,7 @@
                     </div>
 </fieldset><fieldset class="user-settings-group"><legend>Profile</legend>                    <div class="mb-3">
                         <label for="editAbout" class="form-label">About</label>
-                        <textarea class="form-control" id="editAbout" 
+                        <textarea class="form-control" id="editAbout"
                                   rows="3" maxlength="256"></textarea>
                     </div>
 </fieldset><fieldset class="user-settings-group"><legend>Password</legend>                    <div class="mb-3">
@@ -166,7 +160,7 @@
         </div>
     </div>
     </div>
-    
+
     <!-- Delete Confirmation Modal -->
     <div class="modal fade" id="deleteConfirmModal" tabindex="-1">
         <div class="modal-dialog">

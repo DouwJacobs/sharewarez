@@ -1,34 +1,13 @@
 {% extends "base.html" %}
+{% from "partials/ui_components.html" import admin_page_header %}
 {% block content %}
 <link rel="stylesheet" href="{{ 'css/requests.css'|theme_asset }}">
-<main class="app-page app-page--wide requests-page admin-request-details-page">
-    <nav class="request-detail-toolbar" aria-label="Request navigation">
-        <a class="btn btn-secondary request-back-link" href="{{ url_for('game_requests.admin_requests', status=return_status, type=return_type, q=return_search, sort=return_sort, page=return_page) }}"><i class="fas fa-arrow-left"></i><span>All requests</span></a>
-        <span class="request-detail-toolbar-label">
-            {% if game_request.request_type == 'issue' %}
-                <i class="fas fa-flag"></i> Issue report
-            {% elif game_request.request_type == 'update' %}
-                <i class="fas fa-rotate"></i> Update request
-            {% else %}
-                <i class="fas fa-paper-plane"></i> New game request
-            {% endif %}
-        </span>
-    </nav>
+<main class="app-page app-page--wide requests-page admin-request-details-page" aria-labelledby="admin-request-title">
 
-    <header class="app-page-header request-detail-hero request-panel">
-        <div class="request-detail-cover">{% if game_request.formatted_cover_url %}<img src="{{ game_request.formatted_cover_url }}" alt="Cover for {{ game_request.game_name }}">{% else %}<span><i class="fas fa-gamepad"></i></span>{% endif %}</div>
-        <div class="request-detail-intro">
-            <div class="request-history-title">
-                <div>
-                    <p class="eyebrow">
-                        {% if game_request.request_type == 'issue' %}<i class="fas fa-flag"></i> {{ game_request.issue_category|replace('_', ' ')|title }}{% elif game_request.request_type == 'update' %}<i class="fas fa-rotate"></i> Game Update Request{% else %}{{ game_request.edition_name or 'Base game' }}{% endif %}
-                    </p>
-                    <h1>{{ game_request.game_name }}</h1>
-                </div>
-                <span class="request-chip status-{{ game_request.status }}">{{ game_request.status|replace('_', ' ')|title }}</span>
-            </div>
-            {% if game_request.summary %}<p>{{ game_request.summary }}</p>{% endif %}
-            <div class="request-detail-facts">
+
+    {% call admin_page_header(game_request.game_name, 'Review demand, update the request, and resolve source lookups.', 'Community', title_id='admin-request-title', class_name='request-detail-hero') %}<a class="btn btn-secondary request-back-link" href="{{ url_for('game_requests.admin_requests', status=return_status, type=return_type, q=return_search, sort=return_sort, page=return_page) }}">Back to Game requests</a><span class="request-chip status-{{ game_request.status }}">{{ game_request.status|replace('_', ' ')|title }}</span>{% endcall %}
+
+<section class="app-surface request-record-facts"><h2>{{ game_request.edition_name or 'Base game' }}</h2><div class="request-detail-facts">
                 <span><i class="fas fa-users"></i> {{ game_request.interested_requesters|length }} active</span>
                 {% if game_request.satisfied_requesters %}<span><i class="fas fa-circle-check"></i> {{ game_request.satisfied_requesters|length }} satisfied</span>{% endif %}
                 {% if game_request.source_game %}
@@ -36,13 +15,10 @@
                 {% endif %}
                 {% if game_request.platforms %}<span><i class="fas fa-display"></i> {{ game_request.platforms|join(', ') }}</span>{% endif %}
                 {% if game_request.igdb_id %}<span><i class="fas fa-database"></i> IGDB {{ game_request.igdb_id }}</span>{% endif %}
-            </div>
-        </div>
-    </header>
-
-    <div class="request-detail-layout">
-        <section class="request-panel">
-            <div class="request-section-heading"><div><p class="eyebrow">Workflow</p><h2>Update request status</h2></div></div>
+            </div>{% if game_request.summary %}<p>{{ game_request.summary }}</p>{% endif %}</section>
+<div class="request-detail-layout">
+        <section class="app-surface request-panel">
+            <div class="request-section-heading"><div><h2>Update request status</h2></div></div>
             <form method="post" action="{{ url_for('game_requests.admin_update_request', request_id=game_request.id, status=return_status, type=return_type, q=return_search, sort=return_sort, page=return_page) }}" class="admin-request-form">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <label>Status<select class="form-select" name="status">{% for status in statuses %}<option value="{{ status }}"{% if game_request.status == status %} selected{% endif %}>{{ status|replace('_', ' ')|title }}</option>{% endfor %}</select></label>
@@ -59,13 +35,13 @@
 
         <aside class="request-detail-sidebar">
             {% if game_request.request_type == 'new_game' %}
-            <section class="request-panel" aria-labelledby="torrent-lookup-heading">
-                <div class="request-section-heading"><div><p class="eyebrow">Automation</p><h2 id="torrent-lookup-heading">Torrent source lookup</h2></div></div>
-                <p><strong>Status:</strong> {{ (game_request.torrent_lookup_status or 'Not queued')|replace('_', ' ')|title }}</p>
+            <section class="app-surface request-panel" aria-labelledby="torrent-lookup-heading">
+                <div class="request-section-heading"><div><h2 id="torrent-lookup-heading">Torrent source lookup</h2></div></div>
+                <p><a href="{{ url_for('admin2.settings', section='requests') }}">Community automation policy</a></p><p><strong>Status:</strong> {{ (game_request.torrent_lookup_status or 'Not queued')|replace('_', ' ')|title }}</p>
                 {% if torrent_candidates %}<p>Multiple releases matched. Choose the release to add to the library.</p>
                 {% elif game_request.torrent_lookup_message %}<p>{{ game_request.torrent_lookup_message }}</p>{% endif %}
                 {% if torrent_candidates and game_request.status == 'pending' %}
-                <form class="torrent-release-form" method="post" action="{{ url_for('game_requests.admin_select_torrent_source', request_id=game_request.id) }}">
+                <form class="torrent-release-form" method="post" action="{{ url_for('game_requests.admin_select_torrent_source', request_id=game_request.id, status=return_status, type=return_type, q=return_search, sort=return_sort, page=return_page) }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="hidden" name="candidate_job" value="{{ torrent_candidate_job }}">
                     <fieldset>
@@ -82,26 +58,26 @@
                 </form>
                 {% endif %}
                 {% if game_request.status == 'pending' %}
-                <form class="torrent-retry-form" method="post" action="{{ url_for('game_requests.admin_retry_torrent_lookup', request_id=game_request.id) }}">
+                <form class="torrent-retry-form" method="post" action="{{ url_for('game_requests.admin_retry_torrent_lookup', request_id=game_request.id, status=return_status, type=return_type, q=return_search, sort=return_sort, page=return_page) }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <button class="btn btn-secondary" type="submit">Retry source lookup</button>
                 </form>
                 {% endif %}
             </section>
             {% endif %}
-            <section class="request-panel">
-                <div class="request-section-heading"><div><p class="eyebrow">Community</p><h2>Requesters</h2></div></div>
-                <div class="requester-list">{% for link in game_request.requesters if link.withdrawn_at is none %}<article class="requester-card"><div class="requester-avatar"><i class="fas fa-user"></i></div><div><strong>{{ link.user.name }}</strong>{% if link.satisfied_at %}<p>Satisfied{% if link.satisfied_by_game %} by {{ link.satisfied_by_game.name }}{% endif %}</p>{% elif link.accept_any_edition %}<p>Any edition accepted</p>{% else %}<p>Exact edition requested</p>{% endif %}{% if link.requester_note %}<blockquote>{{ link.requester_note|urlize(target="_blank") }}</blockquote>{% endif %}</div></article>{% else %}<p>No active requesters.</p>{% endfor %}</div>
+            <section class="app-surface request-panel">
+                <div class="request-section-heading"><div><h2>Requesters</h2></div></div>
+                <div class="requester-list">{% for link in game_request.requesters if link.withdrawn_at is none %}<article class="requester-card"><div><strong>{{ link.user.name }}</strong>{% if link.satisfied_at %}<p>Satisfied{% if link.satisfied_by_game %} by {{ link.satisfied_by_game.name }}{% endif %}</p>{% elif link.accept_any_edition %}<p>Any edition accepted</p>{% else %}<p>Exact edition requested</p>{% endif %}{% if link.requester_note %}<blockquote>{{ link.requester_note|urlize(target="_blank") }}</blockquote>{% endif %}</div></article>{% else %}<p>No active requesters.</p>{% endfor %}</div>
             </section>
-            <section class="request-panel request-workflow-meta" aria-label="Request activity">
-                <div class="request-section-heading"><div><p class="eyebrow">Activity</p><h2>Current ownership</h2></div></div>
+            <section class="app-surface request-panel request-workflow-meta" aria-label="Request activity">
+                <div class="request-section-heading"><div><h2>Current ownership</h2></div></div>
                 <p><strong>Created:</strong> {{ game_request.created_at|friendly_datetime }}</p>
                 <p><strong>Last updated:</strong> {{ game_request.updated_at|friendly_datetime }}</p>
                 <p><strong>Last handled by:</strong> {{ game_request.handled_by.name if game_request.handled_by else 'Unassigned' }}</p>
                 {% if game_request.resolved_at %}<p><strong>Resolved:</strong> {{ game_request.resolved_at.strftime('%d %b %Y %H:%M') }}</p>{% endif %}
                 <p class="form-text">Reopening or changing fulfillment automatically reconciles affected requester records.</p>
             </section>
-            {% if alternatives %}<section class="request-panel"><div class="request-section-heading"><div><p class="eyebrow">Related</p><h2>Other editions</h2></div></div><div class="request-alternatives">{% for item in alternatives %}<a href="{{ url_for('game_requests.admin_request_details', request_id=item.id, status=return_status, type=return_type, q=return_search, sort=return_sort, page=return_page) }}"><span><strong>{{ item.edition_name or item.game_name }}</strong><small>{{ item.interested_requesters|length }} active</small></span><span class="request-chip status-{{ item.status }}">{{ item.status|replace('_', ' ')|title }}</span></a>{% endfor %}</div></section>{% endif %}
+            {% if alternatives %}<section class="app-surface request-panel"><div class="request-section-heading"><div><h2>Other editions</h2></div></div><div class="request-alternatives">{% for item in alternatives %}<a href="{{ url_for('game_requests.admin_request_details', request_id=item.id, status=return_status, type=return_type, q=return_search, sort=return_sort, page=return_page) }}"><span><strong>{{ item.edition_name or item.game_name }}</strong><small>{{ item.interested_requesters|length }} active</small></span><span class="request-chip status-{{ item.status }}">{{ item.status|replace('_', ' ')|title }}</span></a>{% endfor %}</div></section>{% endif %}
         </aside>
     </div>
 </main>

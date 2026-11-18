@@ -7,7 +7,7 @@
 {% endblock %}
 {% block content %}
 <main class="app-page settings-workspace-page app-page--narrow whitelist-page" aria-labelledby="whitelist-title">
-  {{ admin_page_header('Registration whitelist', 'Allow specific email addresses to create an account without an invitation.', 'Community', 'fa-list-check', title_id='whitelist-title') }}
+  {{ admin_page_header('Whitelist', 'Allow specific email addresses to create an account without an invitation.', 'Community', 'fa-list-check', title_id='whitelist-title') }}
 
   <p class="settings-related"><a href="{{ url_for('admin2.settings', section='general') }}">Global invitation policy</a> controls whether members can issue invitations.</p><section class="app-surface whitelist-surface">
     <div class="whitelist-toolbar">
@@ -16,6 +16,7 @@
     </div>
     <form method="post" class="add-whitelist-form">
       {{ form.hidden_tag() }}
+      {{ form.email.label(class='form-label') }}
       <div class="input-group">
         {{ form.email(size=30, class="form-control", placeholder="name@example.com", aria_label="Email address") }}
         {{ form.submit(class="btn btn-primary") }}
@@ -43,30 +44,42 @@
   </section>
 </main>
 
-<div class="modal fade" id="deleteConfirmModal" tabindex="-1">
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="whitelistDeleteTitle">
   <div class="modal-dialog"><div class="modal-content">
-    <div class="modal-header"><h5 class="modal-title">Remove email address?</h5><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
+    <div class="modal-header"><h2 class="modal-title" id="whitelistDeleteTitle">Remove email address?</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
     <div class="modal-body">Remove <strong id="emailToDelete"></strong> from the registration whitelist?</div>
-    <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-danger" id="confirmDelete">Remove</button></div>
+    <p id="whitelistDeleteResult" role="alert"></p><div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button><button type="button" class="btn btn-danger" id="confirmDelete">Remove</button></div>
   </div></div>
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const deleteModal = new bootstrap.Modal(document.getElementById('deleteConfirmModal'));
-    let currentDeleteId = null;
-    document.querySelectorAll('.delete-whitelist').forEach(button => button.addEventListener('click', function() {
-        currentDeleteId = this.dataset.id;
-        document.getElementById('emailToDelete').textContent = this.dataset.email;
-        deleteModal.show();
+document.addEventListener('DOMContentLoaded', () => {
+    const element = document.getElementById('deleteConfirmModal'), modal = bootstrap.Modal.getOrCreateInstance(element);
+    const confirm = document.getElementById('confirmDelete'), result = document.getElementById('whitelistDeleteResult');
+    let target = null, pending = false;
+    document.querySelectorAll('.delete-whitelist').forEach(button => button.addEventListener('click', () => {
+        if (pending) return;
+        target = button; result.textContent = '';
+        document.getElementById('emailToDelete').textContent = button.dataset.email; modal.show();
     }));
-    document.getElementById('confirmDelete').addEventListener('click', function() {
-        if (!currentDeleteId) return;
-        fetch(`/admin/whitelist/${currentDeleteId}`, {method: 'DELETE', headers: CSRFUtils.getHeaders({'Content-Type': 'application/json'})})
-          .then(response => response.json())
-          .then(data => data.success ? location.reload() : alert('Error deleting entry: ' + data.message))
-          .catch(() => alert('Unable to remove this email address.'));
-        deleteModal.hide();
+    element.addEventListener('hidden.bs.modal', () => {
+        if (target?.isConnected) target.focus();
+        else { const heading = document.getElementById('whitelist-title'); heading.tabIndex = -1; heading.focus(); }
+    });
+    confirm.addEventListener('click', async () => {
+        if (!target || pending) return;
+        pending = true; confirm.disabled = true; result.textContent = 'Removing address…';
+        try {
+            const response = await fetch(`/admin/whitelist/${target.dataset.id}`, {method:'DELETE',headers:CSRFUtils.getHeaders({'Content-Type':'application/json'})});
+            const data = await response.json();
+            if (!response.ok || !data.success) throw Error(data.message || 'Unable to remove this address. Try again.');
+            target.closest('tr').remove();
+            const remaining = document.querySelectorAll('.delete-whitelist').length;
+            document.querySelector('.whitelist-list-heading span').textContent = remaining;
+            if (!remaining) document.querySelector('.whitelist-table tbody').innerHTML = '<tr><td colspan="3" class="whitelist-empty">No email addresses are currently whitelisted.</td></tr>';
+            modal.hide();
+        } catch (error) { result.textContent = error.message; }
+        finally { pending = false; confirm.disabled = false; }
     });
 });
 </script>

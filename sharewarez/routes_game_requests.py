@@ -311,6 +311,17 @@ def admin_requests():
     )
 
 
+def _admin_request_return_args():
+    """Carry only the existing, bounded list controls between record actions."""
+    return {
+        'status': request.args.get('status', '')[:30],
+        'type': request.args.get('type', '')[:30],
+        'q': request.args.get('q', '')[:100],
+        'sort': request.args.get('sort', 'newest')[:30],
+        'page': max(request.args.get('page', 1, type=int), 1),
+    }
+
+
 @game_requests_bp.route('/admin/game-requests/<int:request_id>')
 @login_required
 @admin_required
@@ -397,7 +408,8 @@ def admin_retry_torrent_lookup(request_id):
         else:
             db.session.rollback()
             flash('Lookup was not queued. Check automation settings or existing queued work.', 'warning')
-    return redirect(url_for('game_requests.admin_request_details', request_id=request_id))
+    return redirect(url_for('game_requests.admin_request_details', request_id=request_id,
+                            **_admin_request_return_args()))
 
 
 @game_requests_bp.route('/admin/game-requests/<int:request_id>/select-torrent', methods=['POST'])
@@ -419,7 +431,8 @@ def admin_select_torrent_source(request_id):
     else:
         db.session.rollback()
         flash('Source was not queued. Check request status, configured sources, and existing work.', 'warning')
-    return redirect(url_for('game_requests.admin_request_details', request_id=request_id))
+    return redirect(url_for('game_requests.admin_request_details', request_id=request_id,
+                            **_admin_request_return_args()))
 
 
 @game_requests_bp.route('/admin/game-requests/<int:request_id>', methods=['POST'])
@@ -453,7 +466,5 @@ def admin_update_request(request_id):
         flash(str(error), 'error')
     return redirect(url_for(
         'game_requests.admin_request_details', request_id=request_id,
-        status=request.args.get('status', ''), q=request.args.get('q', ''),
-        type=request.args.get('type', ''), sort=request.args.get('sort', 'newest'),
-        page=request.args.get('page', 1),
+        **_admin_request_return_args(),
     ))

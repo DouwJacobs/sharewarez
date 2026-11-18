@@ -387,10 +387,23 @@ def admin_issues():
 @admin_required
 def admin_issue_detail(issue_id):
     issue = _issue_or_404(issue_id, admin=True)
-    return render_template(
-        'admin/admin_issue_detail.html', issue=issue,
-        status_labels=ISSUE_STATUSES, category_labels=ISSUE_CATEGORIES,
-    )
+    return _render_admin_issue(issue)
+
+
+def _issue_return_args():
+    scope = request.args.get('status', 'open')
+    category = request.args.get('category', '')
+    return {'status': scope if scope in ('open', 'closed', 'all') else 'open',
+            'category': category if category in ISSUE_CATEGORIES else '',
+            'q': request.args.get('q', '').strip()[:100],
+            'page': max(1, request.args.get('page', 1, type=int))}
+
+
+def _render_admin_issue(issue, workflow_draft=None, reply_draft=None):
+    return render_template('admin/admin_issue_detail.html', issue=issue, title=issue.title,
+                           issue_return_args=_issue_return_args(),
+                           workflow_draft=workflow_draft or {}, reply_draft=reply_draft or {},
+                           status_labels=ISSUE_STATUSES, category_labels=ISSUE_CATEGORIES)
 
 
 @issues_bp.post('/admin/issues/<int:issue_id>/update')
@@ -417,7 +430,8 @@ def admin_update_issue(issue_id):
     except ValueError as error:
         db.session.rollback()
         flash(str(error), 'error')
-    return redirect(url_for('issues.admin_issue_detail', issue_id=issue.id))
+        return _render_admin_issue(issue, workflow_draft=request.form), 400
+    return redirect(url_for('issues.admin_issue_detail', issue_id=issue.id, **_issue_return_args()))
 
 
 @issues_bp.post('/admin/issues/<int:issue_id>/comments')
@@ -440,7 +454,8 @@ def add_admin_comment(issue_id):
         flash('Internal note added.' if comment.is_internal else 'Reply sent.', 'success')
     except ValueError as error:
         flash(str(error), 'error')
-    return redirect(url_for('issues.admin_issue_detail', issue_id=issue.id))
+        return _render_admin_issue(issue, reply_draft=request.form), 400
+    return redirect(url_for('issues.admin_issue_detail', issue_id=issue.id, **_issue_return_args()))
 
 
 @issues_bp.post('/admin/issues/<int:issue_id>/delete')
@@ -458,4 +473,4 @@ def delete_issue(issue_id):
         event_type='game_issue', event_level='warning',
     )
     flash('Issue permanently deleted.', 'success')
-    return redirect(url_for('issues.admin_issues', status='all'))
+    return redirect(url_for('issues.admin_issues', **_issue_return_args()))
