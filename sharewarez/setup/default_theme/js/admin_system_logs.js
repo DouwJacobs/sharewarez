@@ -6,6 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     clearButton?.addEventListener('click', () => modal?.show());
     confirmButton?.addEventListener('click', async () => {
+        if (confirmButton.disabled) return;
         const original = confirmButton.innerHTML;
         confirmButton.disabled = true;
         confirmButton.innerHTML = '<i class="fas fa-circle-notch fa-spin" aria-hidden="true"></i> Clearing…';
@@ -18,7 +19,8 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!response.ok || !data.success) throw new Error(data.error || 'Unable to clear logs');
             window.location.assign('/admin/system_logs');
         } catch (error) {
-            window.jQuery?.notify(error.message, 'error');
+            const result = document.getElementById('logActionResult');
+            if (result) { result.setAttribute('role', 'alert'); result.textContent = error.message; }
             confirmButton.disabled = false;
             confirmButton.innerHTML = original;
         }

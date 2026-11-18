@@ -4,8 +4,8 @@
 <link rel="stylesheet" href="{{ 'css/admin/admin_system_logs.css'|theme_asset }}">
 
 <main class="app-page admin-page logs-page" aria-labelledby="logs-page-title">
-    {% call admin_page_header('System logs', 'Search operational events and review administrator activity.', 'Monitoring', 'fa-clipboard-list') %}
-        <button type="button" class="btn btn-danger" id="clearLogsBtn"><i class="fas fa-trash" aria-hidden="true"></i> Clear logs</button>
+    {% call admin_page_header('System logs', 'Search operational events and review administrator activity.', 'Operations', 'fa-clipboard-list', title_id='logs-page-title') %}
+
     {% endcall %}
 
     <section class="logs-summary" aria-label="Events during the last 24 hours">
@@ -26,11 +26,9 @@
             <div><label for="date-from">From</label><input id="date-from" name="date_from" type="date" value="{{ active_filters.date_from }}"></div>
             <div><label for="date-to">To</label><input id="date-to" name="date_to" type="date" value="{{ active_filters.date_to }}"></div>
             <div><label for="per-page">Rows</label><select id="per-page" name="per_page">{% for size in (25, 50, 100, 200) %}<option value="{{ size }}"{% if active_filters.per_page == size %} selected{% endif %}>{{ size }}</option>{% endfor %}</select></div>
-            <div class="logs-filter-actions"><button class="btn btn-primary logs-search-button" type="submit"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><span>Search</span></button><a class="btn btn-secondary" href="{{ url_for('admin2.system_logs') }}">Reset</a></div>
+            <div class="logs-filter-actions"><button class="btn btn-primary logs-search-button" type="submit"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><span>Apply filters</span></button><a class="btn btn-secondary" href="{{ url_for('admin2.system_logs') }}">Clear filters</a></div>
         </form>
-    </section>
-
-    <section class="app-surface admin-panel logs-results" aria-labelledby="logs-results-title">
+    <div class="logs-results" aria-labelledby="logs-results-title">
         <div class="logs-results-heading">
             <div><p class="admin-panel-kicker">Event history</p><h2 id="logs-results-title">{{ logs.total }} matching event{% if logs.total != 1 %}s{% endif %}</h2></div>
             {% if logs.total %}<span>Newest first · page {{ logs.page }} of {{ logs.pages }}</span>{% endif %}
@@ -66,7 +64,7 @@
         {% else %}
         <div class="logs-empty"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><h3>No matching events</h3><p>Try removing a filter or using a broader search.</p><a class="btn btn-secondary" href="{{ url_for('admin2.system_logs') }}">Clear filters</a></div>
         {% endif %}
-    </section>
+    </div><details class="admin-maintenance"><summary>Maintenance</summary><p>Clearing logs permanently removes the current history and retains a new audit event.</p><button type="button" class="btn btn-danger" id="clearLogsBtn"><i class="fas fa-trash" aria-hidden="true"></i> Clear logs</button><p id="logActionResult" role="status" aria-live="polite"></p></details></section>
 </main>
 
 <div class="modal fade" id="clearLogsModal" tabindex="-1" aria-labelledby="clearLogsTitle" aria-hidden="true">

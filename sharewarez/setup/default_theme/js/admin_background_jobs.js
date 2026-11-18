@@ -21,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!response.ok) throw new Error('Live update unavailable');
 
             const data = await response.json();
+            shell.querySelector('.jobs-live-status').textContent = 'Live updates';
             shell.querySelectorAll('[data-job-summary-status] strong').forEach(summary => {
                 summary.textContent = '0';
             });
@@ -42,8 +43,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (progressFill) progressFill.style.setProperty('--job-progress', `${job.progress}%`);
                 const progressLabel = card.querySelector('.job-progress > small');
                 if (progressLabel) progressLabel.textContent = `${job.progress}%`;
+                card.querySelectorAll('[data-job-action]').forEach(form => {
+                    const eligible = form.dataset.jobAction === 'cancel'
+                        ? ['queued', 'running'].includes(job.status)
+                        : ['failed', 'cancelled'].includes(job.status);
+                    if (!eligible && form.contains(document.activeElement)) card.querySelector('summary').focus();
+                    form.hidden = !eligible;
+                });
                 const message = card.querySelector('.job-message');
-                if (message && job.progress_message) message.innerHTML = `<strong>Progress:</strong> ${escapeHtml(job.progress_message)}`;
+                message.hidden = !job.progress_message;
+                message.querySelector('span').textContent = job.progress_message || '';
+                const error = card.querySelector('.job-error');
+                error.hidden = !job.error_message; error.textContent = job.error_message || '';
             }
 
             const status = shell.querySelector('.jobs-live-status');
@@ -54,12 +65,6 @@ document.addEventListener('DOMContentLoaded', () => {
         } finally {
             refreshPending = false;
         }
-    }
-
-    function escapeHtml(value) {
-        const span = document.createElement('span');
-        span.textContent = value;
-        return span.innerHTML;
     }
 
     const timer = window.setInterval(refreshJobs, 8000);

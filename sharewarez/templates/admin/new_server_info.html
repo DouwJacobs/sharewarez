@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "partials/ui_components.html" import admin_page_header %}
 {% block styles %}
 {{ super() }}
 <link rel="stylesheet" href="{{ 'css/admin/admin_server_info.css'|theme_asset }}">
@@ -11,13 +12,10 @@
 </article>
 {% endmacro %}
 {% block content %}
-<main class="app-page server-info-page">
-    <header class="app-page-header server-info-header">
-        <div><p class="server-eyebrow">Operations</p><h1>Server status <span class="server-running" title="Server is responding">Online</span></h1><p>Runtime health, storage capacity, and configuration diagnostics.</p></div>
-        <div class="server-version"><span>{{ site_title }}</span><strong>v{{ app_version }}</strong></div>
-    </header>
+<main class="app-page server-info-page" aria-labelledby="server-status-title">
+    {% call admin_page_header('Server status', 'Review dependency diagnostics, storage capacity, and runtime information.', 'Operations', title_id='server-status-title', class_name='server-info-header') %}<span class="server-running">Server responded</span>{% endcall %}
 
-    <section class="app-surface server-overview" aria-label="Server overview">
+    <section class="server-overview" aria-label="Server overview">
         <div><span>System uptime</span><strong>{{ system_info['System Uptime']|default('Unavailable', true) }}</strong></div>
         <div><span>App uptime</span><strong>{{ system_info['Application Uptime']|default('Unavailable', true) }}</strong></div>
         <div><span>Active users</span><strong>{{ active_users|default('N/A') }}</strong></div>
@@ -28,10 +26,10 @@
         <section class="app-surface diagnostics-panel" aria-labelledby="diagnostics-title">
             <div class="section-heading"><div><p class="server-eyebrow">Instance health</p><h2 id="diagnostics-title">Service diagnostics</h2></div><div class="diagnostics-meta"><span class="health-pill health-{{ diagnostics.overall }}">{{ diagnostics.overall|title }}</span><small>{{ diagnostics.checked_at.strftime('%H:%M:%S UTC') }}</small></div></div>
             <div class="diagnostic-list">
-                <div class="diagnostic-row health-{{ diagnostics.database.status }}"><i class="fas fa-database" aria-hidden="true"></i><div><strong>Database</strong><span>{{ diagnostics.database.message }}</span></div></div>
-                <div class="diagnostic-row health-{{ diagnostics.jobs.status }}"><i class="fas fa-list-check" aria-hidden="true"></i><div><strong>Job processor</strong><span>{{ diagnostics.jobs.message }}</span></div></div>
+                <div class="diagnostic-row health-{{ diagnostics.database.status }}"><i class="fas fa-database" aria-hidden="true"></i><div><strong>Database — {{ diagnostics.database.status|title }}</strong><span>{{ diagnostics.database.message }}</span></div><a href="#server-runtime">Runtime details</a></div>
+                <div class="diagnostic-row health-{{ diagnostics.jobs.status }}"><i class="fas fa-list-check" aria-hidden="true"></i><div><strong>Job processor — {{ diagnostics.jobs.status|title }}</strong><span>{{ diagnostics.jobs.message }}</span></div><a href="{{ url_for('admin2.background_jobs') }}">Background jobs</a></div>
                 {% for integration in diagnostics.integrations %}
-                <div class="diagnostic-row health-{{ integration.status }}"><i class="fas fa-{{ 'envelope' if integration.name == 'SMTP' else 'comments' if integration.name == 'Discord' else 'gamepad' }}" aria-hidden="true"></i><div><strong>{{ integration.name }}</strong><span>{{ integration.message }}</span></div><a href="{{ integration.settings_url }}">Configure</a></div>
+                <div class="diagnostic-row health-{{ integration.status }}"><i class="fas fa-{{ 'envelope' if integration.name == 'SMTP' else 'comments' if integration.name == 'Discord' else 'gamepad' }}" aria-hidden="true"></i><div><strong>{{ integration.name }} — {{ integration.status|title }}</strong><span>{{ integration.message }}</span></div><a href="{{ integration.settings_url }}">Configure</a></div>
                 {% endfor %}
             </div>
         </section>
@@ -48,18 +46,18 @@
     </div>
 
     <section class="server-details" aria-label="Technical details">
-        <details class="app-surface server-disclosure">
-            <summary><span><i class="fas fa-folder-tree" aria-hidden="true"></i><strong>Storage paths</strong><small>Configured locations and permissions</small></span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
+        <details class="app-surface server-disclosure" open>
+            <summary><span><i class="fas fa-folder-tree" aria-hidden="true"></i><strong>Storage locations</strong><small>Configured locations and permissions</small></span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
             <div class="table-responsive"><table><thead><tr><th>Location</th><th>Path</th><th>Access</th></tr></thead><tbody>{% for key, value in config_values.items() %}<tr><td>{{ key|replace('_', ' ')|title }}</td><td class="path-value">{{ value.path }}</td><td><span class="permission-status {{ 'is-ok' if value.read and value.write and value.exists else 'has-warning' }}">{{ 'Ready' if value.read and value.write and value.exists else 'Check access' }}</span></td></tr>{% endfor %}</tbody></table></div>
         </details>
-        <details class="app-surface server-disclosure">
+<details class="app-surface server-disclosure" id="server-runtime"><summary>Runtime details</summary>        <details class="server-disclosure">
             <summary><span><i class="fas fa-database" aria-hidden="true"></i><strong>Database</strong><small>{{ database_info.engine }} · {{ database_info.host }}</small></span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
             <dl class="detail-list"><div><dt>Name</dt><dd>{{ database_info.database_name }}</dd></div><div><dt>Host</dt><dd>{{ database_info.host }}</dd></div><div><dt>Port</dt><dd>{{ database_info.port }}</dd></div><div><dt>Engine</dt><dd>{{ database_info.engine }}</dd></div></dl>
         </details>
-        <details class="app-surface server-disclosure">
+        <details class="server-disclosure">
             <summary><span><i class="fas fa-sliders" aria-hidden="true"></i><strong>System parameters</strong><small>Runtime and platform information</small></span><i class="fas fa-chevron-down" aria-hidden="true"></i></summary>
             <div class="table-responsive"><table><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody>{% for key, value in system_info.items() %}{% if key not in ['System Uptime', 'Application Uptime'] %}<tr><td>{{ key }}</td><td>{{ value }}</td></tr>{% endif %}{% endfor %}</tbody></table></div>
-        </details>
+        </details></details>
     </section>
 
     <section class="app-surface server-log-summary"><div><p class="server-eyebrow">Activity log</p><strong>{{ log_count }} entries</strong></div>{% if latest_log %}<p><time datetime="{{ latest_log.timestamp.isoformat() }}">{{ latest_log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</time><span>{{ latest_log.event_text }}</span></p>{% else %}<p>No log entries found.</p>{% endif %}</section>

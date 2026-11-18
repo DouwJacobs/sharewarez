@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% from "partials/ui_components.html" import page_header %}
+{% from "partials/ui_components.html" import admin_page_header %}
 {% block styles %}{{ super() }}<link rel="stylesheet" href="{{ 'css/admin/admin_manage_downloads.css'|theme_asset }}">{% endblock %}
 {% block content %}
 <main class="app-page downloads-page" aria-labelledby="torrent-downloads-title">
-    {{ page_header('Downloads', 'Review magnet clicks and torrent-file downloads.', 'Administration', 'fa-shield-halved', pagination.total, 'event', 'torrent-downloads-title', class_name='downloads-page-header') }}
+    {{ admin_page_header('Downloads', 'Review recorded magnet clicks and torrent-file responses.', 'Operations', title_id='torrent-downloads-title', class_name='downloads-page-header') }}
     <section class="app-surface downloads-panel">
-        <nav class="app-page-actions delivery-tabs" aria-label="Download views">
+        <nav class="app-page-actions delivery-tabs" aria-label="Download views" data-admin-view-nav data-view-label="Download view">
             <a class="btn btn-secondary" href="{{ url_for('download.manage_downloads', view='activity', user=username, per_page=per_page) }}">Activity</a>
             <a class="btn btn-secondary" href="{{ url_for('download.manage_downloads', view='links', user=username, per_page=per_page) }}">Links</a>
             <a class="btn btn-primary" aria-current="page" href="{{ url_for('download.manage_downloads', view='torrents', user=username, per_page=per_page) }}">Torrents &amp; magnets</a>

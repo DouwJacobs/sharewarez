@@ -26,10 +26,33 @@ document.addEventListener('DOMContentLoaded', () => {
         if (empty) empty.hidden = false;
     };
     const renderChart = (canvasId, type, series, options = {}) => {
+        const card = document.getElementById(canvasId).closest('.statistics-chart-card');
+        const details = document.createElement('details');
+        details.className = 'statistics-data-table';
+        const summary = document.createElement('summary');
+        summary.textContent = 'Show data table';
+        details.append(summary);
+        const table = document.createElement('table');
+        const caption = document.createElement('caption');
+        caption.textContent = card.querySelector('h2').textContent;
+        table.append(caption);
+        const heading = document.createElement('thead');
+        heading.innerHTML = '<tr><th scope="col">Item</th><th scope="col">Value</th></tr>';
+        table.append(heading);
+        const body = document.createElement('tbody');
+        (series?.labels || []).forEach((label, index) => {
+            const row = document.createElement('tr'), name = document.createElement('th'), value = document.createElement('td');
+            name.scope = 'row'; name.textContent = label; value.textContent = String(series.data[index]);
+            row.append(name, value); body.append(row);
+        });
+        table.append(body); details.append(table);
+        if (!series?.data?.length) { const empty = document.createElement('p'); empty.textContent = 'No data in this period.'; details.append(empty); }
+        card.append(details);
         if (!series?.data?.length) { showEmpty(canvasId); return; }
         createChart(canvasId, type, { labels: series.labels, datasets: [{ label: options.label, data: series.data, backgroundColor: options.fill || accent, borderColor: options.line || accentLine, borderWidth: 1, tension: .25, fill: type === 'line' }] }, {
             responsive: true,
             maintainAspectRatio: false,
+            animation: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? false : undefined,
             indexAxis: options.horizontal ? 'y' : 'x',
             plugins: { legend: { display: false }, title: { display: false } },
             scales: {
@@ -53,6 +76,14 @@ document.addEventListener('DOMContentLoaded', () => {
             renderChart('inviteTokensChart', 'bar', data.users_with_invites, { label: 'Invites', horizontal: true, fill: secondary });
             status.textContent = 'Updated just now';
         })
-        .catch(error => { console.error('Error loading statistics:', error); status.textContent = 'Statistics could not be loaded. Try refreshing the page.'; })
+        .catch(() => {
+            status.textContent = 'Statistics could not be loaded. Try refreshing the page.';
+            document.querySelectorAll('.statistics-chart-card').forEach(card => {
+                card.querySelector('canvas').hidden = true;
+                const message = card.querySelector('.chart-empty');
+                message.textContent = 'Data unavailable. Refresh to try again.';
+                message.hidden = false;
+            });
+        })
         .finally(() => grid?.setAttribute('aria-busy', 'false'));
 });

@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% from "partials/ui_components.html" import admin_page_header %}
 {% block styles %}
 {{ super() }}
 <link rel="stylesheet" href="{{ 'css/admin/admin_statistics.css'|theme_asset }}">
 {% endblock %}
 {% block content %}
-<main class="app-page statistics-page">
-    <header class="app-page-header statistics-header"><div><p class="statistics-eyebrow">Reporting</p><h1>Usage statistics</h1><p>Download activity, collection engagement, and invitation trends.</p></div><p id="statisticsStatus" class="statistics-status" role="status" aria-live="polite">Loading current data…</p></header>
+<main class="app-page statistics-page" aria-labelledby="statistics-title">
+    {% call admin_page_header('Statistics', 'Review download activity, collection engagement, and invitation trends.', 'Operations', title_id='statistics-title', class_name='statistics-header') %}<p id="statisticsStatus" class="statistics-status" role="status" aria-live="polite">Loading current data…</p>{% endcall %}
     <section class="app-surface statistics-summary" aria-label="Statistics overview">
         <div><span>Completed transfers</span><strong id="statTotalDownloads">—</strong></div><div><span>Completed data streamed</span><strong id="statCompletedBytes">—</strong></div><div><span>Most downloaded</span><strong id="statTopGame">—</strong></div><div><span>Active downloaders</span><strong id="statActiveUsers">—</strong></div>
     </section>
