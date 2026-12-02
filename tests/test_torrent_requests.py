@@ -143,7 +143,8 @@ def test_worker_applies_upload_date_setting(torrent_request, enabled):
               'downloads': [
                   {'title': case.request.game_name + ' – v1.0', 'uploadDate': '2025-01-01',
                    'uris': ['magnet:?xt=urn:btih:' + 'a' * 40]},
-                  {'title': case.request.game_name + ' – v1.1', 'uploadDate': '2026-01-01',
+                  {'title': case.request.game_name + ' (Build 16809316 + DLCs) [DODI Repack]',
+                   'uploadDate': '2026-01-01',
                    'uris': ['magnet:?xt=urn:btih:' + 'b' * 40]},
               ]}
     with patch('sharewarez.utils.torrent_catalogues.fetch_catalogue', return_value=source), \

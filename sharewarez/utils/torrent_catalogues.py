@@ -175,27 +175,52 @@ def fetch_catalogue(url, force_refresh=False, *, force=False):
     return deepcopy(catalogue)
 
 
-def _title_key(title, release=False):
-    title = unicodedata.normalize('NFKC', title).casefold().strip()
-    if release:
-        title = re.sub(r'\s*\[(?:fitgirl|dodi)(?:\s+repack)?(?:,[^\]]*)?\]\s*$', '', title)
-        # Edition words in the title remain part of its identity. Edition words
-        # inside a release suffix also prevent it being silently discarded.
-        parts = re.split(r'\s+(?:[–—-]\s+|\()v\d+(?:\.\d+)', title, maxsplit=1)
-        if len(parts) == 2 and not re.search(r'\b(?:edition|remaster(?:ed)?|remake)\b', parts[1]):
-            title = parts[0]
-    return ''.join(c for c in title if c.isalnum())
+_REPACK_LABEL = re.compile(
+    r'\s*(?:[–—-]\s+)?\[(?:fitgirl|dodi)(?:\s+repack)?(?:\s*,[^\]]*)?\]\s*$'
+)
+_RELEASE_METADATA = re.compile(
+    r'(?:\s+-\s+|[–—]\s*|\s+[\[(])'
+    r'(?:v\s*\d+(?:\.\d+)+[a-z]?'
+    r'|v\s*\d+(?=\s*(?:$|[,/)\]+]))'
+    r'|(?:ver(?:sion)?\.?|build(?:\s+id)?|update)\s+#?\d+(?:\.\d+)*)'
+    r'(?=$|[\s,/)\]+-])'
+)
+_EDITION_MARKER = re.compile(r'\b(?:edition|remaster(?:ed)?|remake|deluxe)\b')
+_BRAND_MARKS = str.maketrans('', '', '™®©')
 
 
-def _release_keys(title):
+def _normalize_title(title):
+    return unicodedata.normalize('NFKC', title.translate(_BRAND_MARKS)).casefold().strip()
+
+
+def _title_key(title, *, relaxed=False):
+    if relaxed:
+        if not title.isascii():
+            title = unicodedata.normalize('NFD', title)
+        title = title.replace('&', 'and')
+    key = []
+    base = ''
+    for char in title:
+        if char.isalnum() or char == '&':
+            key.append(char)
+            base = char
+        elif base and unicodedata.category(char).startswith('M'):
+            # Fold Latin accents while retaining marks in other writing systems.
+            if not relaxed or not unicodedata.name(base, '').startswith('LATIN '):
+                key.append(char)
+        else:
+            base = ''
+    return ''.join(key)
+
+
+def _release_titles(title):
+    title = _REPACK_LABEL.sub('', _normalize_title(title))
+    suffix = _RELEASE_METADATA.search(title)
+    if suffix and not _EDITION_MARKER.search(title, suffix.end()):
+        title = title[:suffix.start()]
     # Spaced slashes separate catalogue aliases; version slashes have no spaces.
     # Only compare complete aliases, never arbitrary title prefixes/substrings.
-    release = _title_key(title, release=True)
-    cleaned = re.sub(r'\s*\[(?:fitgirl|dodi)(?:\s+repack)?(?:,[^\]]*)?\]\s*$', '', title, flags=re.I)
-    parts = re.split(r'\s+(?:[–—-]\s+|\()v\d+(?:\.\d+)', cleaned, maxsplit=1, flags=re.I)
-    if len(parts) == 2 and not re.search(r'\b(?:edition|remaster(?:ed)?|remake)\b', parts[1], flags=re.I):
-        cleaned = parts[0]
-    return {release, *(_title_key(alias) for alias in re.split(r'\s+/\s+', cleaned))}
+    return {title, *re.split(r'\s+/\s+', title)}
 
 
 def _upload_date(value):
@@ -210,14 +235,25 @@ def _upload_date(value):
 
 
 def match_catalogues(title, catalogues, *, prefer_latest_upload=False):
+    title = _normalize_title(title)
     key = _title_key(title)
+    relaxed_key = _title_key(title, relaxed=True)
     matches = []
     seen = {}
+    has_exact_match = False
     if key:
         for catalogue in catalogues:
             for entry in catalogue['downloads']:
-                if key not in _release_keys(entry['title']):
+                release_titles = _release_titles(entry['title'])
+                exact = any(_title_key(alias) == key for alias in release_titles)
+                if not exact and (has_exact_match or not any(
+                        _title_key(alias, relaxed=True) == relaxed_key for alias in release_titles)):
                     continue
+                if exact and not has_exact_match:
+                    # Prefer the original spelling even if a relaxed match has a newer upload.
+                    has_exact_match = True
+                    matches.clear()
+                    seen.clear()
                 signature = (entry['title'].casefold(), tuple(sorted(entry['uris'])))
                 if signature in seen:
                     existing = matches[seen[signature]]

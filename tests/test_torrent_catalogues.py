@@ -33,15 +33,25 @@ def test_reject_invalid_catalogues(payload):
         service.parse_catalogue(payload)
 
 
-@pytest.mark.parametrize('release', ['A Game', 'A Game [FitGirl Repack]',
-                                  'A Game – v1.2.3 [FitGirl Repack]'])
+@pytest.mark.parametrize('release', [
+    'A Game', 'A Game [FitGirl Repack]', 'A Game – v1.2.3 [FitGirl Repack]',
+    'A Game (Build 16809316 + DLCs) [FitGirl Repack]',
+    'A Game – Build ID 16809316 [DODI Repack]',
+    'A Game—Version 1.2.3 + DLCs',
+    'A Game (v1) [FitGirl Repack]',
+    'A Game (v1.2b) [FitGirl Repack]',
+    'A Game [Update #12] - [DODI Repack]',
+    'A Game™ – [FitGirl Repack]',
+])
 def test_explicit_release_suffixes_match(release):
     assert service.match_catalogues('A Game', [catalogue(release)])['status'] == 'matched'
 
 
 @pytest.mark.parametrize('other', ['A Game 2', 'A Game Remastered', 'A Game Gold Edition',
                                   'A Game: Expansion', 'A Game + DLC',
-                                  'A Game – v1.2 Gold Edition', 'A Game (v1.2 Remastered)'])
+                                  'A Game – v1.2 Gold Edition', 'A Game (v1.2 Remastered)',
+                                  'A Game – Build 123 Deluxe Edition', 'A Game [Update 12 Remake]',
+                                  'A Game – V123 Racing', 'A Game and Another Game'])
 def test_meaningful_title_words_are_preserved(other):
     assert service.match_catalogues('A Game', [catalogue(other)])['status'] == 'not_found'
 
@@ -58,6 +68,26 @@ def test_catalogue_alias_and_selective_download_label_match_complete_title():
     assert service.match_catalogues('GTA 5', [source])['status'] == 'matched'
     source = catalogue('Grand Theft Auto V (v1.0.3095/1.68 + NVE Platinum Modpack, MULTi13) [FitGirl Repack, Selective Download - from 49.2 GB]')
     assert service.match_catalogues('Grand Theft Auto V', [source])['status'] == 'matched'
+
+
+@pytest.mark.parametrize('title,release', [
+    ('Pokemon Red', 'Pokémon Red (Build 123)'),
+    ('Pokémon Red', 'Pokemon Red'),
+    ('Ratchet & Clank', 'Ratchet and Clank [FitGirl Repack]'),
+    ('Ratchet and Clank', 'Ratchet & Clank [DODI Repack]'),
+])
+def test_spelling_variants_match_complete_titles(title, release):
+    assert service.match_catalogues(title, [catalogue(release)])['status'] == 'matched'
+
+
+@pytest.mark.parametrize('reverse_order', [False, True])
+def test_original_spelling_takes_priority_over_a_newer_variant(reverse_order):
+    source = catalogue('Pokemon Red (Build 123)', 'Pokémon Red – Build 100')
+    source['downloads'][0]['uploadDate'] = '2026-02-01'
+    if reverse_order:
+        source['downloads'].reverse()
+    result = service.match_catalogues('Pokémon Red', [source], prefer_latest_upload=True)
+    assert result['entry']['title'] == 'Pokémon Red – Build 100'
 
 
 def test_edition_title_with_version_matches_only_that_edition():
