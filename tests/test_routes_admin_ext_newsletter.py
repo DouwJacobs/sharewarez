@@ -232,8 +232,13 @@ class TestNewsletterRoute:
         assert newsletter.recipients == ['test1@test.com', 'test2@test.com']
         assert newsletter.sender_id == admin_user.id
 
-        # Verify email was attempted to be sent
         mock_mail_send.assert_called_once()
+        message = mock_mail_send.call_args.args[0]
+        assert message.send_to == {'test1@test.com', 'test2@test.com'}
+        assert message.recipients == []
+        wire_message = message.as_string()
+        assert 'test1@test.com' not in wire_message
+        assert 'test2@test.com' not in wire_message
 
     @patch('sharewarez.routes_admin_ext.newsletter.mail.send')
     def test_newsletter_post_email_failure(self, mock_mail_send, client, admin_user, global_settings_smtp_enabled, db_session):

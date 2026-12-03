@@ -321,11 +321,6 @@ def reset_password_request():
     return render_template('login/reset_password_request.html', title='Reset Password', form=form)
 
 
-def _as_utc(value):
-    """Legacy timestamp-without-time-zone columns contain UTC values."""
-    return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
-
-
 @login_bp.route('/request_new_activation', methods=['GET', 'POST'])
 @limiter.limit('5 per minute', methods=['POST'])
 def request_new_activation():
@@ -358,7 +353,10 @@ def reset_password(token):
         return redirect(url_for('login.login'))
 
     user = db.session.execute(select(User).filter_by(password_reset_token=token)).scalar_one_or_none()
-    if not user or not user.token_creation_time or _as_utc(user.token_creation_time) + timedelta(minutes=15) < datetime.now(timezone.utc):
+    if (
+        not user or not user.token_creation_time
+        or user.token_creation_time + timedelta(minutes=15) <= utc_now()
+    ):
         flash('The password reset link is invalid or has expired.', 'warning')
         return redirect(url_for('login.login'))
 

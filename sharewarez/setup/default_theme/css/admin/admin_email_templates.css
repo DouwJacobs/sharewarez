@@ -1,4 +1,4 @@
-.email-templates-page { width: min(1700px, calc(100% - 48px)); }
+.email-templates-page { width: min(1700px, calc(100% - 48px)); container-type: inline-size; }
 .email-templates-header { display: flex; align-items: end; justify-content: space-between; gap: 18px; }
 .email-templates-header > div { min-width: 0; }
 .email-templates-eyebrow,
@@ -31,7 +31,7 @@
 .email-template-form textarea { height: 420px !important; min-height: 420px !important; resize: vertical; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .79rem; line-height: 1.55; }
 .email-template-body-heading { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-top: 8px; }
 .email-template-body-heading span { color: var(--text-muted); font-size: .68rem; text-align: right; }
-.email-template-form-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 8px; }
+.email-template-form-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding-top: 8px; }
 .email-template-error { margin: 0; padding: 10px 12px; border: 1px solid rgba(255,90,110,.35); border-radius: 9px; background: rgba(255,90,110,.08); color: #ff9baa; font-size: .8rem; }
 .email-template-preview { position: relative; }
 .email-template-preview-heading span:first-child { color: rgb(var(--theme-accent-soft-rgb,154,177,255)); font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
@@ -40,7 +40,10 @@
 .email-template-preview-subject span { color: var(--text-muted); font-size: .66rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .email-template-preview-subject strong { overflow-wrap: anywhere; font-size: .86rem; }
 .email-template-preview iframe { width: 100%; min-height: 620px; border: 1px solid var(--theme-border-color,rgba(255,255,255,.1)); border-radius: 12px; background: #0b0c14; }
-@media (max-width: 1250px) { .email-templates-layout { grid-template-columns: 230px minmax(0,1fr); } .email-template-preview { position: static; grid-column: 2; } }
+@container (width < 1076px) {
+    .email-templates-layout { grid-template-columns: 230px minmax(0, 1fr); }
+    .email-template-preview { grid-column: 2; }
+}
 @media (max-width: 768px) {
     .email-templates-page { width: 100%; margin: 0 0 24px; }
     .email-templates-header { align-items: stretch; flex-direction: column; padding: 18px 16px; }

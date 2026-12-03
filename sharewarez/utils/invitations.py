@@ -33,15 +33,8 @@ def utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def as_utc(value: datetime) -> datetime:
-    """Treat legacy timestamp-without-time-zone values as UTC."""
-    if value.tzinfo is None:
-        return value.replace(tzinfo=timezone.utc)
-    return value.astimezone(timezone.utc)
-
-
 def invitation_is_expired(invitation: InviteToken, *, now: datetime | None = None) -> bool:
-    return as_utc(invitation.expires_at) <= (now or utc_now())
+    return invitation.expires_at <= (now or utc_now())
 
 
 def invitation_status(invitation: InviteToken, *, now: datetime | None = None) -> str:

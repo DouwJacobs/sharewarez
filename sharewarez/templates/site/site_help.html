@@ -13,7 +13,7 @@
     </header>
 
     <section class="app-surface help-tools" aria-label="Help tools">
-        <label class="help-search"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input id="helpSearch" type="search" placeholder="Search help topics…" autocomplete="off"></label>
+        <label class="help-search"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input id="helpSearch" type="search" aria-label="Search help topics" placeholder="Search help topics…" autocomplete="off"></label>
         {% if current_user.is_authenticated %}
         <div class="help-checklist" data-help-checklist>
             <div><p class="help-eyebrow">First steps</p><h2>Make the library yours</h2></div>

@@ -7,13 +7,17 @@ import time
 from uuid import uuid4
 
 from sharewarez import db
-from sharewarez.models import AllowedFileType, BackgroundJob, Game, GlobalSettings, Library, LibraryScanState, ScanJob
+from sharewarez.models import (
+    AllowedFileType, BackgroundJob, Game, GlobalSettings, JobWorkerHeartbeat, Library, LibraryScanState, ScanJob,
+)
 from sharewarez.platform import LibraryPlatform
 from sharewarez.utils.background_jobs import enqueue, retry_job
+from sharewarez.utils.instance_health import get_instance_diagnostics
 
 
 WORKER = '''
 import sys, time
+from functools import partial
 from pathlib import Path
 from sharewarez import create_app, job_worker, utilities
 app = create_app()
@@ -23,6 +27,7 @@ def unit(*args, **kwargs):
     time.sleep(float(sys.argv[4]))
 utilities._scan_enabled_supplemental_content = unit
 job_worker.create_app = lambda: app
+job_worker.maintain_worker_heartbeat = partial(job_worker.maintain_worker_heartbeat, interval=.1)
 job_worker.run_worker()
 '''
 
@@ -64,8 +69,14 @@ def test_worker_shutdown_retry_and_crash_recovery(app, db_session, tmp_path):
         return process
 
     try:
-        first = start(1)
+        first = start(2)
         wait_for(marker.exists)
+        initial_heartbeat = db_session.get(JobWorkerHeartbeat, 1).heartbeat_at
+        wait_for(lambda: (
+            db_session.get(JobWorkerHeartbeat, 1).heartbeat_at > initial_heartbeat
+            and db_session.get(BackgroundJob, job.id).status == 'running'
+        ))
+        assert get_instance_diagnostics()['jobs']['status'] == 'healthy'
         db_session.refresh(job)
         first_id = job.payload['scan_job_id']
         # A different process runs the same startup cleanup as the web process.
@@ -94,10 +105,13 @@ def test_worker_shutdown_retry_and_crash_recovery(app, db_session, tmp_path):
         wait_for(marker.exists)
         db_session.refresh(crashed)
         interrupted_id = crashed.payload['scan_job_id']
+        crashed_run = db_session.get(JobWorkerHeartbeat, 1).run_id
         third.kill()
         third.wait(timeout=10)
+        assert db_session.get(JobWorkerHeartbeat, 1, populate_existing=True).run_id == crashed_run
         fourth = start(0)
         wait_for(lambda: db_session.get(BackgroundJob, crashed.id).status == 'completed')
+        assert db_session.get(JobWorkerHeartbeat, 1).run_id != crashed_run
         fourth.terminate()
         fourth.wait(timeout=10)
         db_session.refresh(crashed)

@@ -4,12 +4,14 @@ import os
 import signal
 import time
 import threading
+from uuid import uuid4
 
 from sqlalchemy import select
 
 from sharewarez import create_app, db
 from sharewarez.models import GlobalSettings
 from sharewarez.utils.background_jobs import claim_next, execute, recover_stale_jobs, worker_identity
+from sharewarez.utils.worker_health import maintain_worker_heartbeat, register_worker, unregister_worker
 
 
 def maintain_downloads(app, stopping, interval=15):
@@ -93,6 +95,7 @@ def maintain_request_lookups(app, stopping, interval=1):
 def run_worker():
     app = create_app()
     worker_id = worker_identity()
+    run_id = str(uuid4())
     poll_seconds = max(0.2, float(os.getenv('JOB_POLL_SECONDS', '1')))
     stopping = threading.Event()
     last_schedule_check = 0.0
@@ -143,46 +146,52 @@ def run_worker():
                     execute(archive_job, archive_worker_id)
                     db.session.remove()
 
-        archive_threads = [
+        threads = [
             threading.Thread(target=consume_archives, args=(index,), daemon=True)
             for index in range(archive_workers)
         ]
-        for thread in archive_threads:
-            thread.start()
-        maintenance_thread = threading.Thread(
-            target=maintain_downloads, args=(app, stopping), name='download-maintenance', daemon=True,
-        )
-        maintenance_thread.start()
-        image_thread = threading.Thread(
-            target=maintain_images, args=(app, stopping), name='image-maintenance', daemon=True,
-        )
-        image_thread.start()
-        request_thread = threading.Thread(
-            target=maintain_request_lookups, args=(app, stopping), name='torrent-requests', daemon=True,
-        )
-        request_thread.start()
+        threads.extend([
+            threading.Thread(target=maintain_downloads, args=(app, stopping), name='download-maintenance', daemon=True),
+            threading.Thread(target=maintain_images, args=(app, stopping), name='image-maintenance', daemon=True),
+            threading.Thread(
+                target=maintain_request_lookups, args=(app, stopping), name='torrent-requests', daemon=True,
+            ),
+            threading.Thread(
+                target=maintain_worker_heartbeat, args=(app, stopping, run_id), name='worker-heartbeat', daemon=True,
+            ),
+        ])
+        register_worker(run_id)
+        try:
+            for thread in threads:
+                thread.start()
 
-        while not stopping.is_set():
-            monotonic_now = time.monotonic()
-            if monotonic_now - last_schedule_check >= 30:
-                from sharewarez.utils.incremental_scanning import dispatch_due_schedules
-                dispatched = dispatch_due_schedules()
-                if dispatched:
-                    app.logger.info("Dispatched %s scheduled scan(s)", len(dispatched))
-                last_schedule_check = monotonic_now
-            job = claim_next(worker_id, queue='default')
-            if job is None:
+            while not stopping.is_set():
+                monotonic_now = time.monotonic()
+                if monotonic_now - last_schedule_check >= 30:
+                    from sharewarez.utils.incremental_scanning import dispatch_due_schedules
+                    dispatched = dispatch_due_schedules()
+                    if dispatched:
+                        app.logger.info("Dispatched %s scheduled scan(s)", len(dispatched))
+                    last_schedule_check = monotonic_now
+                job = claim_next(worker_id, queue='default')
+                if job is None:
+                    db.session.remove()
+                    stopping.wait(poll_seconds)
+                    continue
+                execute(job, worker_id)
                 db.session.remove()
-                stopping.wait(poll_seconds)
-                continue
-            execute(job, worker_id)
+        finally:
+            stopping.set()
             db.session.remove()
-        for thread in archive_threads:
-            thread.join(timeout=5)
-        maintenance_thread.join(timeout=5)
-        image_thread.join(timeout=5)
-        request_thread.join(timeout=5)
-        app.logger.info("Background worker %s stopped", worker_id)
+            try:
+                unregister_worker(run_id)
+            except Exception:
+                db.session.rollback()
+                app.logger.exception('Could not remove worker heartbeat during shutdown')
+            for thread in threads:
+                if thread.ident is not None:
+                    thread.join(timeout=5)
+            app.logger.info("Background worker %s stopped", worker_id)
 
 
 if __name__ == '__main__':

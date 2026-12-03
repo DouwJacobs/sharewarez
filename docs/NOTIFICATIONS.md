@@ -27,6 +27,12 @@ in **Settings**. Administrator policy is authoritative; a disabled channel canno
 be enabled by an account. Existing category and global settings are migrated to
 explicit values without enabling a new delivery path.
 
+The email worker checks the recipient account and current event preferences
+before contacting SMTP. It skips messages when the account is inactive, the
+address has changed, or either the account or site has disabled email for the
+event. Older queued jobs only contain an address, so the worker skips those
+messages if the account has opted out of any event email.
+
 The PWA is installable and provides offline fallback caching, an app-update
 prompt, and standards-based Web Push. Push subscriptions and VAPID credentials
 are stored locally; no hosted notification service is required. Push delivery is

@@ -63,3 +63,25 @@ revision handles both previous populated schemas and metadata-created columns/FK
 Tests cover fresh bootstrap, populated upgrade, downgrade/re-upgrade, an 8 GB
 expected length, actor deletion and one migration head. Follow the usual backup
 and Alembic upgrade process before starting code that reads these fields.
+## Legacy password reset and invitation timestamps
+
+Revision `20261203_40` converts password reset issue times and invitation
+creation, expiration, and acceptance times to PostgreSQL `timestamptz`.
+It preserves token values, account associations, and invitation status. The
+worker heartbeat starts empty on upgrade and is written by the worker after
+startup recovery.
+
+PostgreSQL wrote the previous timestamp columns as local wall time in the
+session that saved each value. The migration uses the migration session's
+`TimeZone` by default, which works when it matches the prior application's
+write sessions. If they differ, set `GAMELIBRARY_LEGACY_AUTH_TIMEZONE` to the
+previous write timezone in the migration process's environment before upgrading.
+In Docker Compose, pass it through the `app` service's `environment` section
+during the upgrade. PostgreSQL validates the supplied timezone.
+
+Previous values contain no original UTC offset. If writes used multiple
+timezones, or fell in a repeated local hour during a daylight-saving change,
+the original instant cannot always be recovered from the stored value alone.
+After upgrade, replace any still-active invitation or reset link whose timing
+cannot be established from that history. New timestamps preserve their instants
+across session timezone changes.

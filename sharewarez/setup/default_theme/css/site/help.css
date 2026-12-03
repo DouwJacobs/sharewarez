@@ -322,13 +322,30 @@
         grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
     }
 }
-.help-tools { display: grid; gap: 18px; margin-bottom: 18px; padding: 18px; }
+.help-tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-bottom: 18px; padding: 18px; }
 .help-search { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; min-height: 46px; padding: 0 13px; border: 1px solid var(--theme-border-color); border-radius: 11px; background: var(--theme-input-bg); color: var(--theme-text-secondary); }
-.help-search input { width: 100%; height: 44px; padding: 0; border: 0; outline: 0; background: transparent; color: var(--theme-text-primary); }
-.help-checklist { display: grid; grid-template-columns: minmax(180px, .8fr) repeat(4, minmax(135px, 1fr)); align-items: center; gap: 9px; padding-top: 16px; border-top: 1px solid var(--theme-border-color); }
+.help-search:focus-within { border-color: var(--btn-primary); box-shadow: 0 0 0 3px rgba(var(--theme-accent-rgb), .25); }
+#content .help-search #helpSearch {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 !important;
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+    background: transparent !important;
+}
+.help-checklist {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 135px), 1fr));
+    gap: 9px;
+    padding-top: 16px;
+    border-top: 1px solid var(--theme-border-color);
+}
+.help-checklist > div { grid-column: 1 / -1; }
 .help-checklist h2 { margin: 0; font-size: 1rem; }
 .help-checklist label { display: flex; min-height: 46px; align-items: center; gap: 8px; margin: 0; padding: 9px; border-radius: 9px; background: var(--theme-input-bg); color: var(--theme-text-secondary); font-size: .74rem; cursor: pointer; }
-.help-checklist input { accent-color: var(--theme-accent-color); }
+.help-checklist input { flex: none; width: 20px; height: 20px; accent-color: var(--theme-accent-color); }
 .help-checklist a { color: var(--theme-accent-color); }
 .help-no-results { padding: 28px; color: var(--theme-text-secondary); text-align: center; }
 .help-card { border-radius: 13px; box-shadow: none; animation: none; }

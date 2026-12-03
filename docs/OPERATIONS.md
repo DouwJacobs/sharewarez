@@ -28,6 +28,14 @@ newly pulled image therefore updates its packaged theme assets without enabling
 Both endpoints are intentionally public, return only status and application
 version, and remain available during first-run setup.
 
+The administrator overview and Server status use a separate worker diagnostic.
+The worker records a heartbeat after startup recovery and updates it every
+10 seconds on its own thread, including while queues are idle or processing
+long jobs. A missing heartbeat or one older than 45 seconds produces a
+warning. A graceful stop clears the heartbeat, and after an abrupt stop the
+last observation ages out. Stale running jobs still produce a warning even
+with a current process heartbeat.
+
 ## Request diagnostics
 
 Every response includes `X-Request-ID` and `Server-Timing`. A valid caller

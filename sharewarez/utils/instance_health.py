@@ -1,9 +1,10 @@
 from datetime import datetime, timedelta, timezone
 
-from sqlalchemy import func, select, text
+from sqlalchemy import func, or_, select, text
 
 from sharewarez import db
 from sharewarez.models import BackgroundJob, GlobalSettings
+from sharewarez.utils.worker_health import worker_heartbeat_state
 
 
 def _integration(name, configured, enabled=True, last_tested=None, settings_url='/admin/integrations', test_required=True):
@@ -28,9 +29,20 @@ def get_instance_diagnostics():
     stale_jobs = db.session.execute(
         select(func.count(BackgroundJob.id)).where(
             BackgroundJob.status == 'running',
-            BackgroundJob.heartbeat_at < cutoff,
+            or_(BackgroundJob.heartbeat_at.is_(None), BackgroundJob.heartbeat_at < cutoff),
         )
     ).scalar_one()
+
+    heartbeat = worker_heartbeat_state()
+    job_status = 'healthy' if heartbeat and not stale_jobs else 'warning'
+    if heartbeat is None:
+        job_message = 'No worker heartbeat recorded'
+    elif not heartbeat:
+        job_message = 'Worker heartbeat is stale'
+    else:
+        job_message = 'Worker heartbeat is current'
+    if stale_jobs:
+        job_message = f'{job_message}. {stale_jobs} stale running job(s)'
 
     integrations = [
         _integration(
@@ -50,11 +62,11 @@ def get_instance_diagnostics():
         ),
     ]
     return {
-        'overall': 'warning' if stale_jobs or any(x['status'] == 'warning' for x in integrations) else 'healthy',
+        'overall': 'warning' if job_status == 'warning' or any(x['status'] == 'warning' for x in integrations) else 'healthy',
         'database': {'status': 'healthy', 'message': 'Database query succeeded'},
         'jobs': {
-            'status': 'warning' if stale_jobs else 'healthy',
-            'message': f'{stale_jobs} stale running job(s)' if stale_jobs else 'No stale running jobs',
+            'status': job_status,
+            'message': job_message,
         },
         'integrations': integrations,
         'checked_at': datetime.now(timezone.utc),

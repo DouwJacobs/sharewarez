@@ -28,11 +28,11 @@ EVENTS = {
     'game_update': EventDefinition('Game updates', 'games', 'New update files are discovered.'),
     'download_archive_ready': EventDefinition('Downloads ready', 'downloads', 'A resumable archive is ready.'),
     'request_created': EventDefinition('New requests', 'requests', 'A request is created or joined.', ('admin',)),
-    'request_updated': EventDefinition('Request updates', 'requests', 'A request changes status.', ('user',)),
+    'request_updated': EventDefinition('Request updates', 'requests', 'One of your requests changes status.'),
     'issue_created': EventDefinition('New issues', 'issues', 'A game issue is reported.', ('admin',)),
     'issue_comment': EventDefinition('Issue replies', 'issues', 'A public issue reply is posted.'),
     'issue_status': EventDefinition('Issue status changes', 'issues', 'An issue changes status.'),
-    'issue_deleted': EventDefinition('Deleted issues', 'issues', 'An issue is removed.', ('user',)),
+    'issue_deleted': EventDefinition('Deleted issues', 'issues', 'An issue you reported is removed.'),
     'download_cancelled': EventDefinition('Cancelled downloads', 'downloads', 'A user cancels a download.', ('admin',)),
     'download_repeated': EventDefinition('Repeated downloads', 'downloads', 'A request starts another transfer.', ('admin',)),
 }
@@ -221,7 +221,10 @@ def publish_event(
             html = email_renderer(user) if email_renderer else _generic_email(user, event)
             enqueue(
                 'notifications.send_email',
-                {'recipient': user.email, 'subject': email_subject or event.title, 'html': html},
+                {
+                    'user_id': user.id, 'event_type': event_type, 'recipient': user.email,
+                    'subject': email_subject or event.title, 'html': html,
+                },
                 max_attempts=3, commit=False,
             )
     if push_ids:

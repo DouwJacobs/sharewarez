@@ -1,5 +1,5 @@
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from uuid import uuid4
 
 import pytest
@@ -9,6 +9,7 @@ from sharewarez import db
 from sharewarez.models import (
     GlobalSettings, Notification, NotificationEvent, User, WebhookDelivery, WebhookEndpoint,
 )
+from sharewarez.utils.background_jobs import send_notification_email_task
 from sharewarez.utils.notification_events import _generic_email, personal_preferences, publish_event
 from sharewarez.utils.outbound_webhooks import deliver_webhook, sign_payload, validate_webhook_url
 from sharewarez.utils.user_preferences import update_experience_settings
@@ -110,6 +111,54 @@ def test_personal_event_override_suppresses_personal_channels(mock_enqueue, db_s
         Notification.user_id == delivery_user.id, Notification.dedupe_key == key,
     )).scalar_one_or_none() is None
     assert not mock_enqueue.called
+
+
+@pytest.mark.parametrize('change', [None, 'personal', 'site', 'address', 'inactive'])
+@patch('sharewarez.utils.smtp.send_email', return_value=True)
+@patch('sharewarez.utils.notification_events.enqueue')
+def test_email_worker_rechecks_delivery_after_queueing(
+    mock_enqueue, mock_send, change, db_session, delivery_user,
+):
+    set_policy(db_session, 'new_game', email=True)
+    publish_event([delivery_user.id], 'new_game', 'New game', 'A game arrived.')
+    task_name, payload = mock_enqueue.call_args.args
+    assert task_name == 'notifications.send_email'
+    assert payload['user_id'] == delivery_user.id
+    assert payload['event_type'] == 'new_game'
+
+    if change == 'personal':
+        update_experience_settings(delivery_user, notifications={
+            'events': {'new_game': {'email': False}},
+        })
+    elif change == 'site':
+        set_policy(db_session, 'new_game', email=False)
+    elif change == 'address':
+        delivery_user.email = f'{uuid4().hex}@example.com'
+    elif change == 'inactive':
+        delivery_user.state = False
+    db_session.commit()
+
+    allowed = change is None
+    assert send_notification_email_task(Mock(), payload) == {'sent': allowed}
+    if allowed:
+        mock_send.assert_called_once_with(
+            delivery_user.email, 'New game', payload['html'], show_feedback=False,
+        )
+    else:
+        mock_send.assert_not_called()
+
+
+@pytest.mark.parametrize('email_enabled', [True, False])
+@patch('sharewarez.utils.smtp.send_email', return_value=True)
+def test_legacy_queued_email_honors_personal_opt_out(mock_send, email_enabled, db_session, delivery_user):
+    update_experience_settings(delivery_user, notifications={
+        'events': {'new_game': {'email': email_enabled}},
+    })
+    db_session.commit()
+    payload = {'recipient': delivery_user.email, 'subject': 'Update', 'html': '<p>Update</p>'}
+
+    assert send_notification_email_task(Mock(), payload) == {'sent': email_enabled}
+    assert mock_send.call_count == int(email_enabled)
 
 
 def test_webhook_signature_is_stable():

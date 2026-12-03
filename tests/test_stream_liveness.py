@@ -398,7 +398,12 @@ def test_interrupted_plus_resumed_representation_hash_and_resource_release(app, 
     assert all(handle.closed for handle in handles) and len(handles) == 2
     assert download_lock_engine(db.engine).pool.checkedout() == 0
     assert db_session.query(DownloadQueueEntry).filter_by(user_id=user.id).count() == 0
-    assert db_session.execute(text("SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND (classid=:uid OR classid=139822755)"), {'uid': user.id}).scalar_one() == 0
+    locks = db_session.execute(text(
+        "SELECT count(*) FROM pg_locks WHERE locktype = 'advisory' "
+        "AND database = (SELECT oid FROM pg_database WHERE datname = current_database()) "
+        "AND (classid = :uid OR classid = 139822755)"
+    ), {'uid': user.id}).scalar_one()
+    assert locks == 0
 
 
 def test_cancelled_open_reclaims_late_resource_once():

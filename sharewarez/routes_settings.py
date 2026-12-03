@@ -6,6 +6,7 @@ from flask_login import login_required, current_user
 from sharewarez.forms import EditProfileForm, UserPasswordForm, UserPreferencesForm
 from sharewarez.models import ApiToken, User, InviteToken, UserPreference
 from sqlalchemy import select, func
+from sqlalchemy.orm import selectinload
 from sharewarez.utils.functions import square_image
 from sharewarez.utils.processors import get_global_settings
 from sharewarez.utils.themes import ThemeManager
@@ -291,6 +292,13 @@ def settings_panel():
     form = UserPreferencesForm()
     
     if request.method == 'POST' and form.validate_on_submit():
+        # Serialize settings saves and read the latest preferences before merging edits.
+        db.session.execute(
+            select(User).where(User.id == current_user.id)
+            .options(selectinload(User.preferences))
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        ).scalar_one()
         if not current_user.preferences:
             current_user.preferences = UserPreference(user_id=current_user.id)
         
@@ -303,7 +311,8 @@ def settings_panel():
         library_view = getattr(getattr(form, 'library_view', None), 'data', None)
         if library_view not in {'grid', 'compact', 'list'}:
             library_view = current_experience['library_view']
-        matrix_submission = request.form.get('notification_matrix') == '1'
+        matrix_mode = request.form.get('notification_matrix')
+        matrix_submission = matrix_mode in {'1', '2'}
         preserve_notifications = (
             request.form.get('preferences_scope') in {'profile', 'modal'}
             or matrix_submission
@@ -326,17 +335,23 @@ def settings_panel():
         if matrix_submission:
             effective_policy = notification_policy()
             current_matrix = personal_preferences(current_user)
+            def matrix_value(event_type, channel, roles):
+                current = current_matrix[event_type][channel]
+                if current_user.role not in roles or not effective_policy[event_type][channel]:
+                    return current
+
+                field = f'notify__{event_type}__{channel}'
+                submitted = request.form.get(field) == 'on'
+                if matrix_mode == '2':
+                    original = request.form.get(f'{field}__original')
+                    if original not in {'on', 'off'} or submitted == (original == 'on'):
+                        return current
+                return submitted
+
             notification_updates['version'] = 2
             notification_updates['events'] = {
                 event_type: {
-                    channel: (
-                        request.form.get(f'notify__{event_type}__{channel}') == 'on'
-                        if (
-                            current_user.role in definition.roles
-                            and effective_policy[event_type][channel]
-                        )
-                        else current_matrix[event_type][channel]
-                    )
+                    channel: matrix_value(event_type, channel, definition.roles)
                     for channel in ('in_app', 'email', 'push')
                 }
                 for event_type, definition in event_catalog().items()

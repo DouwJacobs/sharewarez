@@ -11,6 +11,7 @@ from sharewarez.models import Game, GameIssue, GameRequest, GlobalSettings, Libr
 from sharewarez.platform import LibraryPlatform
 from sharewarez.utils.admin_navigation import build_admin_navigation
 from sharewarez.utils.admin_page_context import admin_page_context
+from sharewarez.utils.worker_health import register_worker
 
 
 @pytest.fixture
@@ -60,6 +61,22 @@ def test_admin_root_preserves_authorization(client, workspace_admin, path):
 @pytest.mark.parametrize('path', ['/admin', '/admin/'])
 def test_anonymous_admin_root_requires_login(client, path):
     assert '/login' in client.get(path).location
+
+
+def test_dashboard_worker_tile_tracks_the_worker_heartbeat(client, workspace_admin):
+    with client.session_transaction() as session:
+        session['_user_id'] = str(workspace_admin.id)
+        session['_fresh'] = True
+
+    for label, status in [('No worker heartbeat recorded', 'warning'), ('Worker heartbeat is current', 'healthy')]:
+        if status == 'healthy':
+            register_worker(str(uuid4()))
+        response = client.get('/admin/dashboard')
+        assert response.status_code == 200
+        soup = BeautifulSoup(response.data, 'html.parser')
+        tile = soup.select_one('a[href="/admin/background-jobs"]:has(.admin-health-status)')
+        assert tile.find('small').get_text(strip=True) == label
+        assert tile.select_one('.admin-health-status')['aria-label'] == status
 
 
 def test_nested_editor_renders_parent_breadcrumb_and_selected_picker(client, workspace_admin):

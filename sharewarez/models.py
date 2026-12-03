@@ -477,7 +477,7 @@ class User(db.Model):
         uselist=False,
         cascade='all, delete-orphan'
     )
-    token_creation_time = db.Column(db.DateTime, nullable=True)
+    token_creation_time = db.Column(db.DateTime(timezone=True), nullable=True)
     invite_quota = db.Column(db.Integer, default=0) 
     can_auto_fulfill_torrent_requests = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
     monthly_download_quota_bytes = db.Column(db.BigInteger, nullable=True)
@@ -1148,6 +1148,15 @@ class ScanJob(db.Model):
     replacement_job_id = db.Column(db.String(36), db.ForeignKey('background_jobs.id', ondelete='SET NULL'), nullable=True)
 
 
+class JobWorkerHeartbeat(db.Model):
+    __tablename__ = 'job_worker_heartbeat'
+    __table_args__ = (db.CheckConstraint('id = 1', name='ck_job_worker_heartbeat_singleton'),)
+
+    id = db.Column(db.Integer, primary_key=True, autoincrement=False)
+    run_id = db.Column(db.String(36), nullable=False)
+    heartbeat_at = db.Column(db.DateTime(timezone=True), nullable=False)
+
+
 class BackgroundJob(db.Model):
     """Persistent unit of work executed by the dedicated job worker."""
 
@@ -1437,12 +1446,14 @@ class InviteToken(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     token_digest = db.Column(db.String(64), nullable=False, unique=True, index=True)
     creator_user_id = db.Column(db.String(36), db.ForeignKey('users.user_id'), nullable=False)
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
-    expires_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc) + timedelta(days=7), nullable=False)
+    created_at = db.Column(db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False)
+    expires_at = db.Column(
+        db.DateTime(timezone=True), default=lambda: datetime.now(timezone.utc) + timedelta(days=7), nullable=False,
+    )
     used = db.Column(db.Boolean, default=False, nullable=False)
     recipient_email = db.Column(db.String(120), nullable=True)
     used_by = db.Column(db.String(36), db.ForeignKey('users.user_id'), nullable=True)
-    used_at = db.Column(db.DateTime, nullable=True)
+    used_at = db.Column(db.DateTime(timezone=True), nullable=True)
     revoked_at = db.Column(db.DateTime(timezone=True), nullable=True)
     revoked_by_user_id = db.Column(
         db.String(36),

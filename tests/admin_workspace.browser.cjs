@@ -77,7 +77,7 @@ const light=':root{--theme-text-primary:#17202b;--theme-text-secondary:#384454;-
    '/admin/users','/admin/manage_invites','/admin/whitelist','/admin/game-requests','/admin/game-requests/'+m.request,'/admin/issues','/admin/issues/'+m.issue,
    '/admin/branding','/admin/themes','/admin/themes/builder','/admin/attract_mode_settings','/admin/newsletter','/admin/newsletter/'+m.newsletter,'/admin/email-templates',
    '/admin/manage-downloads?view=activity','/admin/manage-downloads?view=links','/admin/manage-downloads?view=torrents','/admin/download-cache','/admin/background-jobs','/admin/system_logs','/admin/server-status','/admin/statistics','/admin/image_queue','/admin/themes/readme','/admin/discord_help','/admin/help',
-   ...['general','scanning','downloads','metadata','interface','requests','notifications'].map(s=>'/admin/settings?section='+s),...['email','igdb','discord','webhooks'].map(s=>'/admin/integrations#'+s),'/settings_panel','/settings_password','/settings_profile_edit','/library','/requests','/issues'
+   ...['general','scanning','downloads','metadata','interface','requests','notifications'].map(s=>'/admin/settings?section='+s),...['email','igdb','discord','webhooks'].map(s=>'/admin/integrations#'+s),'/settings_panel','/settings_password','/settings_profile_edit','/library','/requests','/issues','/help'
   ];
   if(process.env.UI_AUDIT_SKIP_MATRIX!=='1')for(const theme of (process.env.UI_AUDIT_THEMES||'default,Ember,light').split(','))for(const width of [1440,1024,390,320]){
    await page.setViewportSize({width,height:width<760?844:width===1024?768:1000});await go('/_preview/session?theme='+(theme==='light'?'default':theme));

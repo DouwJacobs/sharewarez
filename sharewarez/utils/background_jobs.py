@@ -312,7 +312,9 @@ def noop_task(context, payload):
 
 @register_task('notifications.send_email')
 def send_notification_email_task(context, payload):
-    """Deliver a previously rendered transactional email outside the web request."""
+    """Deliver a rendered notification if the recipient still allows it."""
+    from sharewarez.models import User
+    from sharewarez.utils.notification_events import EVENTS, channel_enabled, personal_preferences
     from sharewarez.utils.smtp import send_email
 
     recipient = str(payload.get('recipient') or '').strip()
@@ -320,7 +322,24 @@ def send_notification_email_task(context, payload):
     html = str(payload.get('html') or '')
     if not recipient or not subject or not html:
         raise ValueError('Email job payload is incomplete.')
-    context.heartbeat(25, 'Connecting to mail server')
+
+    context.heartbeat(25, 'Checking email preferences')
+    event_type = payload.get('event_type')
+    if 'user_id' not in payload and 'event_type' not in payload:
+        # Older jobs only stored the address. Honor any email opt-out because
+        # the event that generated the message cannot be identified reliably.
+        user = db.session.execute(select(User).where(User.email == recipient)).scalar_one_or_none()
+        allowed = user is not None and all(
+            channels['email'] for channels in personal_preferences(user).values()
+        )
+    else:
+        user = db.session.get(User, payload.get('user_id')) if payload.get('user_id') else None
+        allowed = user is not None and event_type in EVENTS and channel_enabled(user, event_type, 'email')
+
+    if not allowed or user is None or not user.state or user.email.strip() != recipient:
+        context.heartbeat(100, 'Email skipped because the recipient or preferences changed')
+        return {'sent': False}
+
     sent = send_email(recipient, subject, html, show_feedback=False)
     context.heartbeat(100, 'Email sent' if sent else 'Email delivery skipped')
     return {'sent': bool(sent)}

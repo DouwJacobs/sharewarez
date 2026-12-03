@@ -50,9 +50,10 @@ def newsletter():
 
         try:
             # Attempt to send the email
-            msg = MailMessage(form.subject.data, sender=settings_record.smtp_default_sender)
+            msg = MailMessage(
+                form.subject.data, sender=settings_record.smtp_default_sender, bcc=recipients,
+            )
             msg.html = form.content.data
-            msg.recipients = recipients
 
             mail.send(msg)
 

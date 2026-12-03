@@ -670,6 +670,79 @@ class TestSettingsPanel:
             'in_app': True, 'email': False, 'push': False,
         }
 
+    def test_admin_can_turn_off_email_for_own_requests_and_issue_reports(
+        self, client, admin_user, db_session,
+    ):
+        from bs4 import BeautifulSoup
+        from sharewarez.utils.notification_events import personal_preferences
+        from sharewarez.utils.themes import SITE_DEFAULT_THEME_VALUE
+
+        with client.session_transaction() as sess:
+            sess['_user_id'] = str(admin_user.id)
+            sess['_fresh'] = True
+
+        page = BeautifulSoup(client.get('/settings_panel').data, 'html.parser')
+        for event in ('request_updated', 'issue_deleted'):
+            checkbox = page.select_one(f'input[name="notify__{event}__email"]')
+            assert checkbox is not None
+            assert not checkbox.has_attr('disabled')
+            assert checkbox.has_attr('checked')
+
+        response = client.post('/settings_panel', data={
+            'notification_matrix': '1',
+            'items_per_page': '20',
+            'default_sort': 'name',
+            'default_sort_order': 'asc',
+            'library_view': 'grid',
+            'theme': SITE_DEFAULT_THEME_VALUE,
+        })
+
+        assert response.status_code == 200
+        preferences = personal_preferences(admin_user)
+        assert preferences['request_updated']['email'] is False
+        assert preferences['issue_deleted']['email'] is False
+
+    def test_stale_account_settings_save_preserves_newer_email_preferences(
+        self, client, test_user, db_session,
+    ):
+        from bs4 import BeautifulSoup
+        from sharewarez.utils.notification_events import personal_preferences
+        from sharewarez.utils.themes import SITE_DEFAULT_THEME_VALUE
+
+        with client.session_transaction() as sess:
+            sess['_user_id'] = str(test_user.id)
+            sess['_fresh'] = True
+
+        page = BeautifulSoup(client.get('/settings_panel').data, 'html.parser')
+        field = 'notify__request_updated__email'
+        assert page.select_one(f'input[name="{field}__original"]')['value'] == 'on'
+        data = {
+            'notification_matrix': page.select_one('[name="notification_matrix"]')['value'],
+            'items_per_page': '20',
+            'default_sort': 'name',
+            'default_sort_order': 'asc',
+            'library_view': 'grid',
+            'theme': SITE_DEFAULT_THEME_VALUE,
+            f'{field}__original': 'on',
+        }
+
+        # The first tab turns email off. The other tab still shows it checked.
+        assert client.post('/settings_panel', data=data).json['success']
+        assert client.post('/settings_panel', data={
+            **data, field: 'on', 'default_sort_order': 'desc',
+        }).json['success']
+
+        db_session.refresh(test_user)
+        assert personal_preferences(test_user)['request_updated']['email'] is False
+        assert test_user.preferences.default_sort_order == 'desc'
+
+        # A fresh submission can still turn the event back on explicitly.
+        assert client.post('/settings_panel', data={
+            **data, field: 'on', f'{field}__original': 'off',
+        }).json['success']
+        db_session.refresh(test_user)
+        assert personal_preferences(test_user)['request_updated']['email'] is True
+
     def test_post_settings_panel_database_error(self, client, test_user, db_session):
         """Test POST request with database error."""
         with client.session_transaction() as sess:

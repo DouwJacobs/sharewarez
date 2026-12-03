@@ -45,9 +45,9 @@
         </section>        <section class="settings-section" aria-labelledby="notification-settings-title">
             <div class="settings-section-heading">
 
-                <div><h2 id="notification-settings-title">Notifications</h2><p>Choose which changes appear in your inbox and may reach subscribed browsers.</p></div>
+                <div><h2 id="notification-settings-title">Notifications</h2><p>Choose which events reach your inbox, email, or subscribed browsers.</p></div>
             </div>
-            <input type="hidden" name="notification_matrix" value="1">
+            <input type="hidden" name="notification_matrix" value="2">
             <div class="settings-notification-matrix" role="group" aria-label="Notification channels by event">
                 <div class="settings-notification-row settings-notification-row--head" aria-hidden="true">
                     <span>Event</span><span>Inbox</span><span>Email</span><span>Browser</span>
@@ -58,10 +58,15 @@
                     <span class="settings-event-label"><strong>{{ definition.label }}</strong><small>{{ definition.description }}</small></span>
                     {% for channel, label in [('in_app', 'Inbox'), ('email', 'Email'), ('push', 'Browser')] %}
                     {% set enabled = notification_policy[event_type][channel] %}
+                    {% set checked = notification_matrix[event_type][channel] %}
+                    {% set field = 'notify__' ~ event_type ~ '__' ~ channel %}
+                    {% if enabled %}
+                    <input type="hidden" name="{{ field }}__original" value="{{ 'on' if checked else 'off' }}">
+                    {% endif %}
                     <label title="{% if not enabled %}Disabled by an administrator{% else %}{{ label }}: {{ definition.label }}{% endif %}">
                         <span class="visually-hidden">{{ label }} for {{ definition.label }}</span>
-                        <input type="checkbox" name="notify__{{ event_type }}__{{ channel }}"
-                               {% if notification_matrix[event_type][channel] %}checked{% endif %}
+                        <input type="checkbox" name="{{ field }}"
+                               {% if checked %}checked{% endif %}
                                {% if not enabled %}disabled{% endif %}>
                     </label>
                     {% endfor %}

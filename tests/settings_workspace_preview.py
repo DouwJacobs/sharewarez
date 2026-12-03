@@ -35,7 +35,7 @@ def fixture_mail_send(message):
     """Explicitly stub delivery, including Mail state initialized before TESTING."""
     if app.config.get('PREVIEW_MAIL_FAILURE'):
         raise RuntimeError('Controlled preview mail failure')
-    mail_sends.append(len(message.recipients))
+    mail_sends.append(len(message.send_to))
 
 
 mail.send = fixture_mail_send

@@ -8,7 +8,7 @@ from sqlalchemy import text
 
 from sharewarez import db
 from sharewarez.init_manager import InitializationManager
-from sharewarez.models import GlobalSettings
+from sharewarez.models import GlobalSettings, User
 from sharewarez.utils.migrations import (
     alembic_config,
     current_revision,
@@ -341,3 +341,53 @@ def test_hide_history_upgrade_retains_accounting_and_downgrade(app, db_session):
     command.upgrade(alembic_config(uri), 'head')
     command.upgrade(alembic_config(uri), 'head')
     assert db_session.get(DownloadTransfer, transfer_id).reserved_bytes == 123
+
+
+@pytest.mark.parametrize('use_override', [False, True])
+def test_auth_timestamp_upgrade_preserves_legacy_instants(app, db_session, monkeypatch, use_override):
+    from datetime import datetime, timedelta, timezone
+
+    config = alembic_config(app.config['SQLALCHEMY_DATABASE_URI'])
+    legacy_zone = 'Africa/Johannesburg'
+    monkeypatch.setenv('PGOPTIONS', f'-c timezone={"UTC" if use_override else legacy_zone}')
+    if use_override:
+        monkeypatch.setenv('GAMELIBRARY_LEGACY_AUTH_TIMEZONE', legacy_zone)
+    else:
+        monkeypatch.delenv('GAMELIBRARY_LEGACY_AUTH_TIMEZONE', raising=False)
+    db_session.add(User(
+        user_id='00000000-0000-0000-0000-000000000041', name='audit-legacy',
+        email='audit@example.invalid', password_hash='unused-test-hash', role='user',
+    ))
+    db_session.commit()
+    command.downgrade(config, '20261117_39')
+
+    instant = datetime(2026, 6, 1, 12, tzinfo=timezone.utc)
+    db_session.execute(text("SET LOCAL TIME ZONE 'Africa/Johannesburg'"))
+    db_session.execute(text("""
+        UPDATE users SET token_creation_time = :created, password_reset_token = 'legacy-reset'
+        WHERE name = 'audit-legacy'
+    """), {'created': instant})
+    expires_at = instant + timedelta(days=7)
+    db_session.execute(text("""
+        INSERT INTO invite_tokens (token_digest, creator_user_id, created_at, expires_at, used, used_at)
+        VALUES ('legacy-digest', '00000000-0000-0000-0000-000000000041', :created, :expires, false, NULL)
+    """), {'created': instant, 'expires': expires_at})
+    stored = db_session.scalar(text("SELECT token_creation_time FROM users WHERE name = 'audit-legacy'"))
+    assert stored == datetime(2026, 6, 1, 14)
+    db_session.commit()
+
+    command.upgrade(config, 'head')
+    migrated = db_session.execute(text("""
+        SELECT u.token_creation_time, u.password_reset_token, i.created_at, i.expires_at, i.used_at, i.token_digest
+        FROM invite_tokens i JOIN users u ON u.user_id = i.creator_user_id
+        WHERE u.name = 'audit-legacy'
+    """)).one()
+    assert tuple(migrated) == (instant, 'legacy-reset', instant, expires_at, None, 'legacy-digest')
+    assert db_session.scalar(text('SELECT count(*) FROM job_worker_heartbeat')) == 0
+    db_session.rollback()
+
+    command.downgrade(config, '20261117_39')
+    stored = db_session.scalar(text("SELECT token_creation_time FROM users WHERE name = 'audit-legacy'"))
+    assert stored == datetime(2026, 6, 1, 14)
+    db_session.rollback()
+    command.upgrade(config, 'head')
